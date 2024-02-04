@@ -19,6 +19,14 @@ x x x x x x x
  xxxxxxxxxxx
 )_";
 
+auto crossHairSrc = R"_(
+x x x
+  x
+xx xx
+  x
+x x x
+)_";
+
 auto randomGenerator = std::mt19937{std::random_device{}()};
 
 int mrand(int min, int max) {
@@ -33,7 +41,7 @@ struct BitGraphics {
 
     BitGraphics(std::string_view src) {
         {
-            auto ss = std::istringstream{tankGfxSrc};
+            auto ss = std::istringstream{std::string{src}};
             for (std::string line; std::getline(ss, line);) {
                 width = std::max<int>(line.size(), width);
                 ++height;
@@ -45,7 +53,7 @@ struct BitGraphics {
 
         {
             int y = 0;
-            auto ss = std::istringstream{tankGfxSrc};
+            auto ss = std::istringstream{std::string{src}};
             for (std::string line; std::getline(ss, line); ++y) {
                 int x = 0;
                 for (auto c : line) {
@@ -65,7 +73,7 @@ struct BitGraphics {
     }
 
     void draw(sdl::SurfaceView to, int x, int y) {
-        auto dstRect = sdl::Rect{x, y, width, height};
+        auto dstRect = sdl::Rect{x - width / 2, y - height / 2, width, height};
 
         to.blitScaled(surface, {}, dstRect);
     }
@@ -155,7 +163,6 @@ struct SandCanvas {
     }
 
     void randomInit() {
-
         for (int y = 100; y < _height; ++y) {
             for (int x = 0; x < _width; ++x) {
                 auto &pixel = _pixels[y * _width + x];
@@ -169,17 +176,6 @@ struct SandCanvas {
                 }
             }
         }
-
-        // for (auto &pixel : _pixels) {
-        //     if (rand() % 100 > 90) {
-        //         pixel.type = SandPixel::Sand;
-        //         pixel.color = {0xd0, 0xf6, 0xf6, 255};
-        //     }
-        //     else {
-        //         pixel.type = SandPixel::None;
-        //         pixel.color = {0, 0, 0, 0};
-        //     }
-        // }
     }
 
     void createBox(SandPixel p, int bx, int by, int width, int height) {
@@ -214,17 +210,34 @@ struct SandCanvas {
     }
 };
 
+struct Resources {
+    BitGraphics tank{tankGfxSrc};
+    BitGraphics crossHair{crossHairSrc};
+};
+
 struct Tank {
     int x = 0;
     int y = 0;
     int hp = 100;
+    bool isActive = true;
+
+    float angle = 1;
+
+    struct Vec {
+        float x;
+        float y;
+    };
+
+    Vec getV() {
+        return Vec{std::cos(angle), -std::sin(angle)};
+    }
 
     void update(SandCanvas &canvas) {
         // For 10 pixels in each direction
 
         bool isOnGround = false;
         for (int i = -4; i < 4; ++i) {
-            auto pixel = canvas.at(x, y);
+            auto pixel = canvas.at(x, y + 3);
             if (pixel) {
                 isOnGround = true;
             }
@@ -235,8 +248,10 @@ struct Tank {
         }
     }
 
-    void draw(sdl::SurfaceView surface, BitGraphics &tankGfx) {
-        tankGfx.draw(surface, x - tankGfx.width, y - tankGfx.height);
+    void draw(sdl::SurfaceView surface, Resources &res) {
+        res.tank.draw(surface, x, y);
+        auto v = getV();
+        res.crossHair.draw(surface, x + v.x * 20, y + v.y * 20);
     }
 };
 
@@ -245,7 +260,7 @@ struct Game {
 
     std::vector<Tank> _tanks;
 
-    BitGraphics _tankGfx{tankGfxSrc};
+    Resources _res;
 
     Game(int width, int height)
         : _canvas{width, height} {
@@ -276,7 +291,7 @@ struct Game {
     void draw(sdl::SurfaceView surface) {
         _canvas.draw(surface);
         for (auto &tank : _tanks) {
-            tank.draw(surface, _tankGfx);
+            tank.draw(surface, _res);
         }
     }
 };
@@ -309,8 +324,6 @@ int main(int argc, char **argv) {
 
     auto lastRenderedTime = std::chrono::high_resolution_clock::now();
 
-    auto tank = BitGraphics{tankGfxSrc};
-
     for (bool running = true; running;) {
         auto ms =
             std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -337,7 +350,6 @@ int main(int argc, char **argv) {
         game.update();
 
         game.draw(offscreenSurface);
-        tank.draw(offscreenSurface, 10, 10);
 
         // Draw the scaled down surface to the screen
         surface.blitScaled(offscreenSurface);
