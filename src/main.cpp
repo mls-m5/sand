@@ -2,11 +2,70 @@
 #include "sdlpp/pixels.hpp"
 #include "sdlpp/surface.hpp"
 #include "sdlpp/window.hpp"
+#include <SDL2/SDL_blendmode.h>
 #include <SDL2/SDL_events.h>
 #include <iostream>
 #include <optional>
+#include <sstream>
 #include <thread>
 #include <vector>
+
+auto tankGfx = R"_(
+   x
+    xxxxx
+xxxxxxxxxxxxx
+x x x x x x x
+ xxxxxxxxxxx
+)_";
+
+struct BitGraphics {
+    int width = 0;
+    int height = 0;
+
+    sdl::Surface surface;
+
+    BitGraphics(std::string_view src) {
+        {
+            auto ss = std::istringstream{tankGfx};
+            for (std::string line; std::getline(ss, line);) {
+                width = std::max<int>(line.size(), width);
+                ++height;
+            }
+        }
+
+        surface = sdl::Surface::create(0, width, height, 32, 0, 0, 0, 0);
+        surface.blendMode(SDL_BLENDMODE_BLEND);
+
+        {
+            int y = 0;
+            auto ss = std::istringstream{tankGfx};
+            for (std::string line; std::getline(ss, line); ++y) {
+                int x = 0;
+                for (auto c : line) {
+                    if (c == 'x') {
+                        auto pixel = sdl::Color{255, 255, 255, 255};
+                        for (int i = 0; i < 3; ++i) {
+                            surface.pixelData(x, y, i, 4) = (&pixel.r)[i];
+                        }
+                    }
+                    else {
+                        surface.pixelData(x, y, 3, 4) = 0;
+                    }
+                    ++x;
+                }
+            }
+        }
+    }
+
+    int x = 0;
+    int y = 0;
+
+    void draw(sdl::SurfaceView to) {
+        auto dstRect = sdl::Rect{x, y, width, height};
+
+        to.blitScaled(surface, {}, dstRect);
+    }
+};
 
 struct SandCanvas {
     struct SandPixel {
@@ -137,13 +196,6 @@ sdl::Surface createOffscreenSurface(int width, int height) {
     return surface;
 }
 
-void copySurface(sdl::SurfaceView src, sdl::SurfaceView dst) {
-    auto srcRect = sdl::Rect{0, 0, src->w, src->h};
-    // auto dstRect = sdl::Rect{0, 0, dst->w, dst->h};
-    dst.blitScaled(src);
-    // SDL_BlitSurface(src, &srcRect, dst, &dstRect);
-}
-
 int main(int argc, char **argv) {
 
     int width = 800;
@@ -178,6 +230,8 @@ int main(int argc, char **argv) {
 
     auto lastRenderedTime = std::chrono::high_resolution_clock::now();
 
+    auto tank = BitGraphics{tankGfx};
+
     for (bool running = true; running;) {
         auto ms =
             std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -203,8 +257,11 @@ int main(int argc, char **argv) {
 
         canvas.update();
 
+        // offscreenSurface.blendMode(SDL_BLENDMODE_BLEND);
         canvas.draw(offscreenSurface);
-        copySurface(offscreenSurface, surface);
+        // copySurface(tank.surface, offscreenSurface);
+        tank.draw(offscreenSurface);
+        surface.blitScaled(offscreenSurface);
 
         window.updateSurface();
 
