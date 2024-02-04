@@ -12,6 +12,7 @@ struct SandCanvas {
     struct SandPixel {
         enum Type {
             None,
+            Water,
             Sand,
         };
 
@@ -37,42 +38,46 @@ struct SandCanvas {
         for (int y = _height - 1 - 1; y >= 0; --y) {
             for (int x = 1; x < _width - 1; ++x) {
                 auto &pixel = _pixels[y * _width + x];
-                if (pixel.type != SandPixel::Sand) {
+                if (pixel.type == SandPixel::None) {
                     continue;
                 }
-
-                if (auto &downPixel = at(x, y + 1);
-                    downPixel.type == SandPixel::None) {
+                auto &downPixel = at(x, y + 1);
+                if (downPixel.type == SandPixel::None) {
                     downPixel = pixel;
                     pixel.type = SandPixel::None;
+                    continue;
+                }
+                else if (downPixel.type < pixel.type) {
+                    std::swap(pixel, downPixel);
+                    continue;
                 }
                 else {
                     {
                         auto rx = (rand() % 2) * 2 - 1;
-                        if (auto &downPixel = at(x + rx, y + 1);
-                            downPixel.type == SandPixel::None) {
-                            downPixel = pixel;
+                        if (auto &downRightPixel = at(x + rx, y + 1);
+                            downRightPixel.type == SandPixel::None) {
+                            downRightPixel = pixel;
                             pixel.type = SandPixel::None;
                             continue;
                         }
-                        else if (auto &downPixel = at(x - rx, y + 1);
-                                 downPixel.type == SandPixel::None) {
-                            downPixel = pixel;
+                        else if (auto &downLeftPixel = at(x - rx, y + 1);
+                                 downLeftPixel.type == SandPixel::None) {
+                            downLeftPixel = pixel;
                             pixel.type = SandPixel::None;
                             continue;
                         }
                     }
-                    if constexpr (false) { // Water
+                    if (pixel.type == SandPixel::Water) {
                         auto rx = (rand() % 2) * 2 - 1;
-                        if (auto &downPixel = at(x + rx, y);
-                            downPixel.type == SandPixel::None) {
-                            downPixel = pixel;
+                        if (auto &downRight = at(x + rx, y);
+                            downRight.type == SandPixel::None) {
+                            downRight = pixel;
                             pixel.type = SandPixel::None;
                             continue;
                         }
-                        else if (auto &downPixel = at(x - rx, y);
-                                 downPixel.type == SandPixel::None) {
-                            downPixel = pixel;
+                        else if (auto &downLeft = at(x - rx, y);
+                                 downLeft.type == SandPixel::None) {
+                            downLeft = pixel;
                             pixel.type = SandPixel::None;
                             continue;
                         }
@@ -154,8 +159,6 @@ int main(int argc, char **argv) {
 
     auto surface = window.surface();
 
-    // auto canvasWidth = width / 4;
-    // auto canvasHeight = height / 4;
     auto canvasWidth = 600;
     auto canvasHeight = 400;
 
@@ -165,7 +168,7 @@ int main(int argc, char **argv) {
     canvas.randomInit();
 
     canvas.createBox(
-        SandCanvas::SandPixel{{255, 0, 0, 255}, SandCanvas::SandPixel::Sand},
+        SandCanvas::SandPixel{{255, 0, 0, 255}, SandCanvas::SandPixel::Water},
         100,
         100,
         10,
@@ -200,7 +203,6 @@ int main(int argc, char **argv) {
 
         canvas.update();
 
-        // canvas.draw(surface);
         canvas.draw(offscreenSurface);
         copySurface(offscreenSurface, surface);
 
