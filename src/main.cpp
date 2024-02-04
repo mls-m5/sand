@@ -28,11 +28,27 @@ struct SandCanvas {
         _pixels.resize(w * h);
     }
 
-    void update() {}
+    void update() {
+        for (int y = _height - 1 - 1; y >= 0; --y) {
+            for (int x = 0; x < _width; ++x) {
+                auto &pixel = _pixels[y * _width + x];
+                if (pixel.type != SandPixel::Sand) {
+                    continue;
+                }
+
+                auto &downPixel = _pixels[(y + 1) * _width + x];
+                if (downPixel.type == SandPixel::None) {
+                    downPixel = pixel;
+                    pixel.type = SandPixel::None;
+                    pixel.color = {};
+                }
+            }
+        }
+    }
 
     void randomInit() {
         for (auto &pixel : _pixels) {
-            if (rand() % 2 == 0) {
+            if (rand() % 100 > 90) {
                 pixel.type = SandPixel::Sand;
                 pixel.color = {255, 255, 255, 255};
             }
@@ -48,8 +64,15 @@ struct SandCanvas {
         for (int y = 0; y < _height; ++y) {
             for (int x = 0; x < _width; ++x) {
                 auto &pixel = _pixels[y * _width + x];
-                if (pixel.type == SandPixel::Sand) {
-                    surface.pixelData(x, y, 0, 4) = pixel.color.r;
+                if (pixel.type != SandPixel::None) {
+                    for (int i = 0; i < 3; ++i) {
+                        surface.pixelData(x, y, 0, 4) = pixel.color.r;
+                    }
+                }
+                else {
+                    for (int i = 0; i < 3; ++i) {
+                        surface.pixelData(x, y, 0, 4) = 0;
+                    }
                 }
             }
         }
@@ -82,15 +105,11 @@ int main(int argc, char **argv) {
             }
         }
 
+        canvas.update();
+
         canvas.draw(surface);
 
         window.updateSurface();
-
-        // renderer.drawColor({100, 0, 0, 255});
-        // renderer.clear();
-        // renderer.drawColor({100, 100, 100, 255});
-        // renderer.drawLine(0, 0, 100, 100);
-        // renderer.present();
     }
 
     return 0;
