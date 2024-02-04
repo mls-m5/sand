@@ -9,7 +9,7 @@ struct Tank {
     int x = 0;
     int y = 0;
     int hp = 100;
-    bool isActive = true;
+    bool isActive = false;
 
     float angle = 1;
 

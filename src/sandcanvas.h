@@ -95,7 +95,7 @@ struct SandCanvas {
         for (int y = 100; y < _height; ++y) {
             for (int x = 0; x < _width; ++x) {
                 auto &pixel = _pixels[y * _width + x];
-                if (mrand(0, 100) > 90) {
+                if (mrand(0, 100) > 50) {
                     pixel.type = SandPixel::Sand;
                     pixel.color = {0xd0, 0xf6, 0xf6, 255};
                 }

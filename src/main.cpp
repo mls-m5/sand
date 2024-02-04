@@ -3,6 +3,7 @@
 #include "sdlpp/events.hpp"
 #include "sdlpp/surface.hpp"
 #include "sdlpp/window.hpp"
+#include <SDL2/SDL_events.h>
 #include <chrono>
 #include <thread>
 
@@ -53,6 +54,13 @@ int main(int argc, char **argv) {
                 if (event->window.event == SDL_WINDOWEVENT_RESIZED) {
                     surface = window.surface();
                 }
+                break;
+
+            case SDL_KEYDOWN:
+                game.controls.isSpace = true;
+                break;
+            case SDL_KEYUP:
+                game.controls.isSpace = false;
                 break;
             }
         }

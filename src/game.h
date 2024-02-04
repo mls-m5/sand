@@ -1,5 +1,6 @@
 #pragma once
 
+#include "controls.h"
 #include "projectile.h"
 #include "resources.h"
 #include "sandcanvas.h"
@@ -15,23 +16,9 @@ struct Game {
 
     Resources _res;
 
-    Game(int width, int height)
-        : _canvas{width, height} {
-        _canvas.randomInit();
-        _canvas.createBox(SandCanvas::SandPixel{{255, 0, 0, 255},
-                                                SandCanvas::SandPixel::Water},
-                          100,
-                          100,
-                          10,
-                          100);
+    Controls controls;
 
-        _tanks.resize(2);
-
-        for (auto &tank : _tanks) {
-            tank.x = rand() % width;
-            tank.y = 0;
-        }
-    }
+    Game(int width, int height);
 
     void update();
 
