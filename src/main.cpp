@@ -6,17 +6,24 @@
 #include <SDL2/SDL_events.h>
 #include <iostream>
 #include <optional>
+#include <random>
 #include <sstream>
 #include <thread>
 #include <vector>
 
-auto tankGfx = R"_(
+auto tankGfxSrc = R"_(
    x
     xxxxx
 xxxxxxxxxxxxx
 x x x x x x x
  xxxxxxxxxxx
 )_";
+
+auto randomGenerator = std::mt19937{std::random_device{}()};
+
+int mrand(int min, int max) {
+    return std::uniform_int_distribution<int>{min, max}(randomGenerator);
+}
 
 struct BitGraphics {
     int width = 0;
@@ -26,7 +33,7 @@ struct BitGraphics {
 
     BitGraphics(std::string_view src) {
         {
-            auto ss = std::istringstream{tankGfx};
+            auto ss = std::istringstream{tankGfxSrc};
             for (std::string line; std::getline(ss, line);) {
                 width = std::max<int>(line.size(), width);
                 ++height;
@@ -38,7 +45,7 @@ struct BitGraphics {
 
         {
             int y = 0;
-            auto ss = std::istringstream{tankGfx};
+            auto ss = std::istringstream{tankGfxSrc};
             for (std::string line; std::getline(ss, line); ++y) {
                 int x = 0;
                 for (auto c : line) {
@@ -57,10 +64,7 @@ struct BitGraphics {
         }
     }
 
-    int x = 0;
-    int y = 0;
-
-    void draw(sdl::SurfaceView to) {
+    void draw(sdl::SurfaceView to, int x, int y) {
         auto dstRect = sdl::Rect{x, y, width, height};
 
         to.blitScaled(surface, {}, dstRect);
@@ -76,7 +80,11 @@ struct SandCanvas {
         };
 
         sdl::Color color = {};
-        Type type = Sand;
+        Type type = None;
+
+        operator bool() const {
+            return type != None;
+        }
     };
 
     int _width;
@@ -112,7 +120,7 @@ struct SandCanvas {
                 }
                 else {
                     {
-                        auto rx = (rand() % 2) * 2 - 1;
+                        auto rx = (mrand(0, 1)) * 2 - 1;
                         if (auto &downRightPixel = at(x + rx, y + 1);
                             downRightPixel.type == SandPixel::None) {
                             downRightPixel = pixel;
@@ -127,7 +135,7 @@ struct SandCanvas {
                         }
                     }
                     if (pixel.type == SandPixel::Water) {
-                        auto rx = (rand() % 2) * 2 - 1;
+                        auto rx = mrand(0, 1) * 2 - 1;
                         if (auto &downRight = at(x + rx, y);
                             downRight.type == SandPixel::None) {
                             downRight = pixel;
@@ -147,16 +155,31 @@ struct SandCanvas {
     }
 
     void randomInit() {
-        for (auto &pixel : _pixels) {
-            if (rand() % 100 > 90) {
-                pixel.type = SandPixel::Sand;
-                pixel.color = {0xd0, 0xf6, 0xf6, 255};
-            }
-            else {
-                pixel.type = SandPixel::None;
-                pixel.color = {0, 0, 0, 0};
+
+        for (int y = 100; y < _height; ++y) {
+            for (int x = 0; x < _width; ++x) {
+                auto &pixel = _pixels[y * _width + x];
+                if (mrand(0, 100) > 90) {
+                    pixel.type = SandPixel::Sand;
+                    pixel.color = {0xd0, 0xf6, 0xf6, 255};
+                }
+                else {
+                    pixel.type = SandPixel::None;
+                    pixel.color = {0, 0, 0, 0};
+                }
             }
         }
+
+        // for (auto &pixel : _pixels) {
+        //     if (rand() % 100 > 90) {
+        //         pixel.type = SandPixel::Sand;
+        //         pixel.color = {0xd0, 0xf6, 0xf6, 255};
+        //     }
+        //     else {
+        //         pixel.type = SandPixel::None;
+        //         pixel.color = {0, 0, 0, 0};
+        //     }
+        // }
     }
 
     void createBox(SandPixel p, int bx, int by, int width, int height) {
@@ -191,13 +214,79 @@ struct SandCanvas {
     }
 };
 
+struct Tank {
+    int x = 0;
+    int y = 0;
+    int hp = 100;
+
+    void update(SandCanvas &canvas) {
+        // For 10 pixels in each direction
+
+        bool isOnGround = false;
+        for (int i = -4; i < 4; ++i) {
+            auto pixel = canvas.at(x, y);
+            if (pixel) {
+                isOnGround = true;
+            }
+        }
+
+        if (!isOnGround) {
+            y += 1;
+        }
+    }
+
+    void draw(sdl::SurfaceView surface, BitGraphics &tankGfx) {
+        tankGfx.draw(surface, x - tankGfx.width, y - tankGfx.height);
+    }
+};
+
+struct Game {
+    SandCanvas _canvas;
+
+    std::vector<Tank> _tanks;
+
+    BitGraphics _tankGfx{tankGfxSrc};
+
+    Game(int width, int height)
+        : _canvas{width, height} {
+        _canvas.randomInit();
+        _canvas.createBox(SandCanvas::SandPixel{{255, 0, 0, 255},
+                                                SandCanvas::SandPixel::Water},
+                          100,
+                          100,
+                          10,
+                          100);
+
+        _tanks.resize(2);
+
+        for (auto &tank : _tanks) {
+            tank.x = rand() % width;
+            tank.y = 0;
+        }
+    }
+
+    void update() {
+        _canvas.update();
+
+        for (auto &tank : _tanks) {
+            tank.update(_canvas);
+        }
+    }
+
+    void draw(sdl::SurfaceView surface) {
+        _canvas.draw(surface);
+        for (auto &tank : _tanks) {
+            tank.draw(surface, _tankGfx);
+        }
+    }
+};
+
 sdl::Surface createOffscreenSurface(int width, int height) {
     auto surface = sdl::Surface::create(0, width, height, 32, 0, 0, 0, 0);
     return surface;
 }
 
 int main(int argc, char **argv) {
-
     int width = 800;
     int height = 400;
 
@@ -216,21 +305,11 @@ int main(int argc, char **argv) {
 
     auto offscreenSurface = createOffscreenSurface(canvasWidth, canvasHeight);
 
-    auto canvas = SandCanvas{canvasWidth, canvasHeight};
-    canvas.randomInit();
-
-    canvas.createBox(
-        SandCanvas::SandPixel{{255, 0, 0, 255}, SandCanvas::SandPixel::Water},
-        100,
-        100,
-        10,
-        100);
-
-    int fps = 60;
+    auto game = Game{canvasWidth, canvasHeight};
 
     auto lastRenderedTime = std::chrono::high_resolution_clock::now();
 
-    auto tank = BitGraphics{tankGfx};
+    auto tank = BitGraphics{tankGfxSrc};
 
     for (bool running = true; running;) {
         auto ms =
@@ -255,14 +334,13 @@ int main(int argc, char **argv) {
             }
         }
 
-        canvas.update();
+        game.update();
 
-        // offscreenSurface.blendMode(SDL_BLENDMODE_BLEND);
-        canvas.draw(offscreenSurface);
-        // copySurface(tank.surface, offscreenSurface);
-        tank.draw(offscreenSurface);
+        game.draw(offscreenSurface);
+        tank.draw(offscreenSurface, 10, 10);
+
+        // Draw the scaled down surface to the screen
         surface.blitScaled(offscreenSurface);
-
         window.updateSurface();
 
         lastRenderedTime = std::chrono::high_resolution_clock::now();
