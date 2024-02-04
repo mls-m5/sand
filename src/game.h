@@ -1,5 +1,6 @@
 #pragma once
 
+#include "projectile.h"
 #include "resources.h"
 #include "sandcanvas.h"
 #include "sdlpp/surface.hpp"
@@ -10,6 +11,7 @@ struct Game {
     SandCanvas _canvas;
 
     std::vector<Tank> _tanks;
+    std::vector<Projectile> _projectiles;
 
     Resources _res;
 
@@ -34,4 +36,12 @@ struct Game {
     void update();
 
     void draw(sdl::SurfaceView surface);
+
+    void explosion(int x, int y, int size);
+
+    void addProjectile(Projectile);
+
+    SandCanvas &canvas() {
+        return _canvas;
+    }
 };

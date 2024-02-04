@@ -22,25 +22,7 @@ struct Tank {
         return Vec{std::cos(angle), -std::sin(angle)};
     }
 
-    void update(SandCanvas &canvas) {
-        // For 10 pixels in each direction
+    void update(struct Game &game);
 
-        bool isOnGround = false;
-        for (int i = -4; i < 4; ++i) {
-            auto pixel = canvas.at(x, y + 3);
-            if (pixel) {
-                isOnGround = true;
-            }
-        }
-
-        if (!isOnGround) {
-            y += 1;
-        }
-    }
-
-    void draw(sdl::SurfaceView surface, Resources &res) {
-        res.tank.draw(surface, x, y);
-        auto v = getV();
-        res.crossHair.draw(surface, x + v.x * 20, y + v.y * 20);
-    }
+    void draw(sdl::SurfaceView surface, Resources &res);
 };

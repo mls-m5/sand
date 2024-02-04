@@ -8,6 +8,8 @@ add_executable(
     mjm-gamejam-2024
     src/main.cpp
     src/game.cpp
+    src/tank.cpp
+    src/projectile.cpp
     )
 
 target_compile_features(

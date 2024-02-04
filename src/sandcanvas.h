@@ -31,6 +31,10 @@ struct SandCanvas {
     }
 
     auto &at(int x, int y) {
+        if (x < 0 || x >= _width || y < 0 || y >= _height) {
+            static SandPixel none;
+            return none;
+        }
         return _pixels[y * _width + x];
     }
 
