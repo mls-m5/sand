@@ -7,6 +7,7 @@ add_subdirectory(lib)
 add_executable(
     mjm-gamejam-2024
     src/main.cpp
+    src/game.cpp
     )
 
 target_compile_features(
