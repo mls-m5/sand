@@ -1,4 +1,5 @@
 #include "tank.h"
+#include "controls.h"
 #include "game.h"
 #include "projectile.h"
 
@@ -20,7 +21,7 @@ void Tank::update(Game &game) {
     }
 
     // if (mrand(0, 100) > 94) {
-    if (isActive && game.controls.isSpace) {
+    if (isActive && game.controls.at(Controls::Fire).isNewPress()) {
         game.addProjectile(Projectile{
             static_cast<float>(x),
             static_cast<float>(y),

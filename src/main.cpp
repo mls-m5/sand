@@ -35,6 +35,23 @@ int main(int argc, char **argv) {
 
     auto lastRenderedTime = std::chrono::high_resolution_clock::now();
 
+    auto getControlEnum = [](SDL_Keycode key) -> std::optional<Controls::Key> {
+        switch (key) {
+        case SDLK_SPACE:
+            return Controls::Key::Fire;
+        case SDLK_LEFT:
+            return Controls::Key::Left;
+        case SDLK_RIGHT:
+            return Controls::Key::Right;
+        case SDLK_UP:
+            return Controls::Key::Up;
+        case SDLK_DOWN:
+            return Controls::Key::Down;
+        default:
+            return {};
+        }
+    };
+
     for (bool running = true; running;) {
         auto ms =
             std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -57,10 +74,16 @@ int main(int argc, char **argv) {
                 break;
 
             case SDL_KEYDOWN:
-                game.controls.isSpace = true;
+                // game.controls.isSpace = true;
+                if (auto c = getControlEnum(event->key.keysym.sym)) {
+                    game.controls.setKey(*c, true);
+                }
+
                 break;
             case SDL_KEYUP:
-                game.controls.isSpace = false;
+                if (auto c = getControlEnum(event->key.keysym.sym)) {
+                    game.controls.setKey(*c, false);
+                }
                 break;
             }
         }
