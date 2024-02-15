@@ -3,6 +3,7 @@
 #include "mrand.h"
 #include "sdlpp/pixels.hpp"
 
+#include <type_traits>
 #include <vector>
 struct SandCanvas {
     struct SandPixel {
@@ -38,57 +39,91 @@ struct SandCanvas {
         return _pixels[y * _width + x];
     }
 
-    void update() {
-        for (int y = _height - 1 - 1; y >= 0; --y) {
-            for (int x = 1; x < _width - 1; ++x) {
-                auto &pixel = _pixels[y * _width + x];
-                if (pixel.type == SandPixel::None) {
-                    continue;
-                }
-                auto &downPixel = at(x, y + 1);
-                if (downPixel.type == SandPixel::None) {
-                    downPixel = pixel;
+    void updatePixel(int x, int y, SandPixel p) {
+        auto &pixel = _pixels[y * _width + x];
+        if (pixel.type == SandPixel::None) {
+            return;
+        }
+        auto &downPixel = at(x, y + 1);
+        if (downPixel.type == SandPixel::None) {
+            downPixel = pixel;
+            pixel.type = SandPixel::None;
+            return;
+        }
+        else if (downPixel.type < pixel.type) {
+            std::swap(pixel, downPixel);
+            return;
+        }
+        else {
+            {
+                auto rx = (mrand(0, 1)) * 2 - 1;
+                if (auto &downRightPixel = at(x + rx, y + 1);
+                    downRightPixel.type == SandPixel::None) {
+                    downRightPixel = pixel;
                     pixel.type = SandPixel::None;
-                    continue;
+                    return;
                 }
-                else if (downPixel.type < pixel.type) {
-                    std::swap(pixel, downPixel);
-                    continue;
+                else if (auto &downLeftPixel = at(x - rx, y + 1);
+                         downLeftPixel.type == SandPixel::None) {
+                    downLeftPixel = pixel;
+                    pixel.type = SandPixel::None;
+                    return;
                 }
-                else {
-                    {
-                        auto rx = (mrand(0, 1)) * 2 - 1;
-                        if (auto &downRightPixel = at(x + rx, y + 1);
-                            downRightPixel.type == SandPixel::None) {
-                            downRightPixel = pixel;
-                            pixel.type = SandPixel::None;
-                            continue;
-                        }
-                        else if (auto &downLeftPixel = at(x - rx, y + 1);
-                                 downLeftPixel.type == SandPixel::None) {
-                            downLeftPixel = pixel;
-                            pixel.type = SandPixel::None;
-                            continue;
-                        }
-                    }
-                    if (pixel.type == SandPixel::Water) {
-                        auto rx = mrand(0, 1) * 2 - 1;
-                        if (auto &downRight = at(x + rx, y);
-                            downRight.type == SandPixel::None) {
-                            downRight = pixel;
-                            pixel.type = SandPixel::None;
-                            continue;
-                        }
-                        else if (auto &downLeft = at(x - rx, y);
-                                 downLeft.type == SandPixel::None) {
-                            downLeft = pixel;
-                            pixel.type = SandPixel::None;
-                            continue;
-                        }
-                    }
+            }
+            if (pixel.type == SandPixel::Water) {
+                auto rx = mrand(0, 1) * 2 - 1;
+                if (auto &downRight = at(x + rx, y);
+                    downRight.type == SandPixel::None ||
+                    downRight.type == SandPixel::Water) {
+                    // downRight = pixel;
+                    // pixel.type = SandPixel::None;
+                    std::swap(pixel, downRight);
+                    return;
+                }
+                else if (auto &downLeft = at(x - rx, y);
+                         downLeft.type == SandPixel::None ||
+                         downLeft.type == SandPixel::Water) {
+                    // downLeft = pixel;
+                    // pixel.type = SandPixel::None;
+                    std::swap(pixel, downLeft);
+                    return;
                 }
             }
         }
+    }
+
+    void update() {
+        if (mrand(0, 100) % 2 == 0) {
+            for (int y = _height - 1 - 1; y >= 0; --y) {
+                for (int x = 0; x < _width; ++x) {
+                    updatePixel(x, y, _pixels[y * _width + x]);
+                }
+            }
+        }
+        else {
+            for (int y = _height - 1 - 1; y >= 0; --y) {
+                for (int x = _width - 1 - 1; x >= 0; --x) {
+                    updatePixel(x, y, _pixels[y * _width + x]);
+                }
+            }
+        }
+
+        // if (mrand(0, 2) > 0) {
+
+        // }
+        // else {
+
+        // }
+        // for (int y = _height - 1 - 1; y >= 0; --y) {
+        //     for (int x = 1; x < _width - 1; ++x) {
+        //         updatePixel(x, y, _pixels[y * _width + x]);
+        //     }
+        // }
+        // for (int y = _height - 1 - 1; y >= 0; --y) {
+        //     for (int x = _width - 1 - 1; x >= 0; --x) {
+        //         updatePixel(x, y, _pixels[y * _width + x]);
+        //     }
+        // }
     }
 
     void randomInit() {

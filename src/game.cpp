@@ -57,7 +57,8 @@ Game::Game(int width, int height)
     : _canvas{width, height} {
     _canvas.randomInit();
     _canvas.createBox(
-        SandCanvas::SandPixel{{255, 0, 0, 255}, SandCanvas::SandPixel::Water},
+        SandCanvas::SandPixel{{255, mrand(0, 100), mrand(0, 100), 255},
+                              SandCanvas::SandPixel::Water},
         100,
         100,
         30,

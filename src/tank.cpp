@@ -9,10 +9,14 @@ void Tank::update(Game &game) {
     auto &canvas = game.canvas();
 
     bool isOnGround = false;
-    for (int i = -4; i < 4; ++i) {
-        auto pixel = canvas.at(x, y + 3);
-        if (pixel) {
-            isOnGround = true;
+    for (int ty = -4; ty < 1; ++ty) {
+        for (int i = -4; i < 4; ++i) {
+            auto pixel = canvas.at(x, y + 3 + ty);
+            if (pixel) {
+                y += ty;
+                isOnGround = true;
+                break;
+            }
         }
     }
 
@@ -20,14 +24,31 @@ void Tank::update(Game &game) {
         y += 1;
     }
 
-    // if (mrand(0, 100) > 94) {
-    if (isActive && game.controls.at(Controls::Fire).isNewPress()) {
-        game.addProjectile(Projectile{
-            static_cast<float>(x),
-            static_cast<float>(y),
-            getV().x * 4,
-            getV().y * 4,
-        });
+    if (isActive) {
+        if (game.controls.at(Controls::Fire).isNewPress()) {
+            game.addProjectile(Projectile{
+                static_cast<float>(x),
+                static_cast<float>(y),
+                getV().x * 4,
+                getV().y * 4,
+            });
+        }
+
+        if (game.controls.at(Controls::Left).isPressed()) {
+            direction = -1;
+            x -= 1;
+        }
+        if (game.controls.at(Controls::Right).isPressed()) {
+            direction = 1;
+            x += 1;
+        }
+
+        if (game.controls.at(Controls::Up).isPressed()) {
+            angle += 0.01;
+        }
+        if (game.controls.at(Controls::Down).isPressed()) {
+            angle -= 0.01;
+        }
     }
 }
 

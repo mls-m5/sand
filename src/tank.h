@@ -1,7 +1,6 @@
 #pragma once
 
 #include "resources.h"
-#include "sandcanvas.h"
 #include "sdlpp/surface.hpp"
 #include <cmath>
 
@@ -13,13 +12,15 @@ struct Tank {
 
     float angle = 1;
 
+    int direction = 1;
+
     struct Vec {
         float x;
         float y;
     };
 
     Vec getV() {
-        return Vec{std::cos(angle), -std::sin(angle)};
+        return Vec{std::cos(angle) * direction, -std::sin(angle)};
     }
 
     void update(struct Game &game);
