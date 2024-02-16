@@ -11,8 +11,12 @@ void Particle::update(Game &game) {
 
     if (pixel.type != SandCanvas::SandPixel::None) {
         for (int y = pos.y; y > 0; --y) {
-            auto &np = game._canvas.at(pos.x, pos.y);
-            game.canvas().updatePixel(pos.x, y, np);
+            auto &np = game.canvas().at(pos.x, y);
+            if (np.type == SandCanvas::SandPixel::None) {
+                np = data;
+                pos.y = y;
+                break;
+            }
         }
         isDead = true;
     }
