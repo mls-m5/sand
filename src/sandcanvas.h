@@ -1,9 +1,11 @@
 #pragma once
 
 #include "mrand.h"
+#include "resources.h"
 #include "sdlpp/pixels.hpp"
 #include "sdlpp/surface.hpp"
 
+#include <cstdint>
 #include <type_traits>
 #include <vector>
 struct SandCanvas {
@@ -108,23 +110,6 @@ struct SandCanvas {
                 }
             }
         }
-
-        // if (mrand(0, 2) > 0) {
-
-        // }
-        // else {
-
-        // }
-        // for (int y = _height - 1 - 1; y >= 0; --y) {
-        //     for (int x = 1; x < _width - 1; ++x) {
-        //         updatePixel(x, y, _pixels[y * _width + x]);
-        //     }
-        // }
-        // for (int y = _height - 1 - 1; y >= 0; --y) {
-        //     for (int x = _width - 1 - 1; x >= 0; --x) {
-        //         updatePixel(x, y, _pixels[y * _width + x]);
-        //     }
-        // }
     }
 
     void randomInit() {
@@ -163,15 +148,13 @@ struct SandCanvas {
             for (int x = 0; x < _width; ++x) {
                 auto &pixel = _pixels[y * _width + x];
                 if (pixel.type != SandPixel::None) {
+                    uint8_t a = pixel.color.a;
+                    auto b = static_cast<uint8_t>(255) - a;
                     for (int i = 0; i < 3; ++i) {
-                        surface.pixelData(x, y, i, 4) = (&pixel.color.r)[i];
+                        auto &to = surface.pixelData(x, y, i, 4);
+                        to = mix((&pixel.color.r)[i], a) + mix(to, b);
                     }
                 }
-                // else {
-                //     for (int i = 0; i < 3; ++i) {
-                //         surface.pixelData(x, y, i, 4) = 0;
-                //     }
-                // }
             }
         }
         surface.unlock();

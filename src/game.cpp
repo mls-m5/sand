@@ -30,10 +30,23 @@ void Game::update() {
                      _particles.end());
 }
 
+void Game::fillBackground(sdl::SurfaceView surface) {
+    for (size_t y = 0; y < surface->h; ++y) {
+        for (size_t x = 0; x < surface->w; ++x) {
+            auto *pixel = &surface.pixelData(x, y, 0, 4);
+            pixel[0] = 0;
+            pixel[1] = 0;
+            pixel[2] = 100 * y / surface->h;
+            pixel[3] = 255;
+        }
+    }
+}
+
 void Game::draw(sdl::SurfaceView surface) {
 
     // Clear surface
-    surface.fillRect({}, sdl::Color{});
+    // surface.fillRect({}, sdl::Color{});
+    fillBackground(surface);
 
     for (auto &star : _stars) {
         star.draw(surface, *this);
@@ -100,14 +113,14 @@ Game::Game(int width, int height)
     _canvas.randomInit();
     _canvas.createBox(
         SandCanvas::SandPixel{
-            {255, mrand<uint8_t>(0, 100), mrand<uint8_t>(0, 100), 255},
+            {255, mrand<uint8_t>(100, 200), mrand<uint8_t>(100, 200), 70},
             SandCanvas::SandPixel::Water},
         100,
         100,
         30,
         100);
     _canvas.createBox(
-        SandCanvas::SandPixel{{255, 0, 0, 255}, SandCanvas::SandPixel::Water},
+        SandCanvas::SandPixel{{255, 0, 0, 100}, SandCanvas::SandPixel::Water},
         400,
         100,
         30,
@@ -126,9 +139,9 @@ Game::Game(int width, int height)
         _stars.push_back({
             {mrand(0, width), mrand(0, height)},
             mrand(0, 3),
-            Color{mrand<uint8_t>(0, 255),
-                  mrand<uint8_t>(0, 255),
-                  mrand<uint8_t>(0, 255),
+            Color{mrand<uint8_t>(100, 150),
+                  mrand<uint8_t>(100, 150),
+                  mrand<uint8_t>(100, 150),
                   255},
         });
     }

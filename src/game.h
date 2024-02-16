@@ -28,6 +28,8 @@ struct Game {
 
     void draw(sdl::SurfaceView surface);
 
+    void fillBackground(sdl::SurfaceView surface);
+
     void explosion(int x, int y, int size);
 
     void addProjectile(Projectile);
