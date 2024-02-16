@@ -59,7 +59,8 @@ void Game::explosion(int ex, int ey, int size) {
 
             auto &pixel = _canvas.at(x, y);
 
-            if (mrand(0, 100) > 2) {
+            if (mrand(0, 100) <
+                50) { // TODO: This should be configurable by weapon
                 Particle p;
                 p.data = pixel;
                 p.pos.x = x;

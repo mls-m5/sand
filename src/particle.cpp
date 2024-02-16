@@ -10,8 +10,9 @@ void Particle::update(Game &game) {
     auto &pixel = game._canvas.at(pos.x, pos.y);
 
     if (pixel.type != SandCanvas::SandPixel::None) {
+        auto r = mrand(-1, 1);
         for (int y = pos.y; y > 0; --y) {
-            auto &np = game.canvas().at(pos.x, y);
+            auto &np = game.canvas().at(pos.x + r, y);
             if (np.type == SandCanvas::SandPixel::None) {
                 np = data;
                 pos.y = y;
