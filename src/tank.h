@@ -1,11 +1,19 @@
 #pragma once
 
 #include "resources.h"
+#include "sandcanvas.h"
 #include "sdlpp/surface.hpp"
 #include "vec.h"
 #include <cmath>
 
 struct Tank {
+
+    struct Settings {
+        SandCanvas::SandPixel::Type groundType = SandCanvas::SandPixel::Sand;
+    };
+
+    Settings settings;
+
     int x = 0;
     int y = 0;
     int hp = 100;

@@ -59,8 +59,12 @@ void Game::explosion(int ex, int ey, int size) {
 
             auto &pixel = _canvas.at(x, y);
 
+            if (pixel.type == SandCanvas::SandPixel::None) {
+                continue;
+            }
+
             if (mrand(0, 100) <
-                50) { // TODO: This should be configurable by weapon
+                80) { // TODO: This should be configurable by weapon
                 Particle p;
                 p.data = pixel;
                 p.pos.x = x;
@@ -69,9 +73,9 @@ void Game::explosion(int ex, int ey, int size) {
                 p.vel.y = mrandf(-4, 1);
 
                 if (pixel.type == SandCanvas::SandPixel::Sand) {
-                    p.data.color.r /= 2.2;
-                    p.data.color.g /= 2.2;
-                    p.data.color.b /= 2.2;
+                    p.data.color.r /= 1.2;
+                    p.data.color.g /= 1.2;
+                    p.data.color.b /= 1.2;
                 }
                 _particles.push_back(p);
             }

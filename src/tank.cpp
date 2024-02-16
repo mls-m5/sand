@@ -12,9 +12,11 @@ void Tank::update(Game &game) {
     for (int ty = -4; ty < 1; ++ty) {
         for (int i = -4; i < 4; ++i) {
             auto pixel = canvas.at(x, y + 3 + ty);
-            if (pixel) {
+            if (pixel.matches(settings.groundType)) {
+                // if (pixel) {
                 y += ty;
                 isOnGround = true;
+                ty = 1000; // Break outer loop
                 break;
             }
         }
@@ -22,6 +24,10 @@ void Tank::update(Game &game) {
 
     if (!isOnGround) {
         y += 1;
+    }
+
+    if (y < 30) {
+        y = 30;
     }
 
     if (isActive) {

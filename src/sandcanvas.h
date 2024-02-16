@@ -9,9 +9,9 @@
 struct SandCanvas {
     struct SandPixel {
         enum Type {
-            None,
-            Water,
-            Sand,
+            None = 0,
+            Water = 1 << 0,
+            Sand = 1 << 1,
         };
 
         sdl::Color color = {};
@@ -19,6 +19,10 @@ struct SandCanvas {
 
         operator bool() const {
             return type != None;
+        }
+
+        bool matches(Type otherType) const {
+            return this->type & otherType;
         }
     };
 
