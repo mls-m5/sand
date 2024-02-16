@@ -58,7 +58,7 @@ int main(int argc, char **argv) {
                 std::chrono::high_resolution_clock::now() - lastRenderedTime) -
             16ms;
 
-        if (ms < 0ms) {
+        if (ms > 0ms) {
             std::this_thread::sleep_for(ms);
         }
 

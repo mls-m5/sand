@@ -10,6 +10,7 @@ add_executable(
     src/game.cpp
     src/tank.cpp
     src/projectile.cpp
+    src/particle.cpp
     )
 
 target_compile_features(

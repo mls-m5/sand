@@ -1,4 +1,6 @@
 #include "game.h"
+#include "mrand.h"
+#include "sandcanvas.h"
 #include "sdlpp/pixels.hpp"
 #include <algorithm>
 
@@ -13,10 +15,19 @@ void Game::update() {
         proj.update(*this);
     }
 
+    for (auto &p : _particles) {
+        p.update(*this);
+    }
+
     _projectiles.erase(std::remove_if(_projectiles.begin(),
                                       _projectiles.end(),
                                       [](auto &proj) { return proj.isDead; }),
                        _projectiles.end());
+
+    _particles.erase(std::remove_if(_particles.begin(),
+                                    _particles.end(),
+                                    [](auto &p) { return p.isDead; }),
+                     _particles.end());
 }
 
 void Game::draw(sdl::SurfaceView surface) {
@@ -31,6 +42,8 @@ void Game::draw(sdl::SurfaceView surface) {
     for (auto &proj : _projectiles) {
         proj.draw(surface, _res);
     }
+
+    drawPixels(surface, _particles);
 }
 
 void Game::explosion(int ex, int ey, int size) {
@@ -44,8 +57,26 @@ void Game::explosion(int ex, int ey, int size) {
                 continue;
             }
 
-            _canvas.at(x, y) = SandCanvas::SandPixel{
-                {255, 0, 0, 255}, SandCanvas::SandPixel::None};
+            auto &pixel = _canvas.at(x, y);
+
+            if (mrand(0, 100) > 2) {
+                Particle p;
+                p.data = pixel;
+                p.pos.x = x;
+                p.pos.y = y;
+                p.vel.x = mrandf(-1, 1);
+                p.vel.y = mrandf(-4, 1);
+
+                if (pixel.type == SandCanvas::SandPixel::Sand) {
+                    p.data.color.r /= 2.2;
+                    p.data.color.g /= 2.2;
+                    p.data.color.b /= 2.2;
+                }
+                _particles.push_back(p);
+            }
+
+            pixel = SandCanvas::SandPixel{{255, 0, 0, 255},
+                                          SandCanvas::SandPixel::None};
         }
     }
 }

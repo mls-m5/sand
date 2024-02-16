@@ -2,6 +2,7 @@
 
 #include "resources.h"
 #include "sdlpp/surface.hpp"
+#include "vec.h"
 #include <cmath>
 
 struct Tank {
@@ -14,13 +15,8 @@ struct Tank {
 
     int direction = 1;
 
-    struct Vec {
-        float x;
-        float y;
-    };
-
-    Vec getV() {
-        return Vec{std::cos(angle) * direction, -std::sin(angle)};
+    Vecf getV() {
+        return Vecf{std::cos(angle) * direction, -std::sin(angle)};
     }
 
     void update(struct Game &game);

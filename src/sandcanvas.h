@@ -2,6 +2,7 @@
 
 #include "mrand.h"
 #include "sdlpp/pixels.hpp"
+#include "sdlpp/surface.hpp"
 
 #include <type_traits>
 #include <vector>

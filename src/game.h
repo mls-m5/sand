@@ -1,6 +1,7 @@
 #pragma once
 
 #include "controls.h"
+#include "particle.h"
 #include "projectile.h"
 #include "resources.h"
 #include "sandcanvas.h"
@@ -13,6 +14,7 @@ struct Game {
 
     std::vector<Tank> _tanks;
     std::vector<Projectile> _projectiles;
+    std::vector<Particle> _particles;
 
     Resources _res;
 
