@@ -4,8 +4,9 @@
 
 inline auto randomGenerator = std::mt19937{std::random_device{}()};
 
-inline int mrand(int min, int max) {
-    return std::uniform_int_distribution<int>{min, max}(randomGenerator);
+template <typename T = int>
+inline T mrand(T min, T max) {
+    return std::uniform_int_distribution<T>{min, max}(randomGenerator);
 }
 
 inline float mrandf(float min, float max) {

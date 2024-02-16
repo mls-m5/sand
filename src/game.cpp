@@ -35,6 +35,10 @@ void Game::draw(sdl::SurfaceView surface) {
     // Clear surface
     surface.fillRect({}, sdl::Color{});
 
+    for (auto &star : _stars) {
+        star.draw(surface, *this);
+    }
+
     _canvas.draw(surface);
     for (auto &tank : _tanks) {
         tank.draw(surface, _res);
@@ -66,7 +70,7 @@ void Game::explosion(int ex, int ey, int size) {
             }
 
             if (mrand(0, 100) <
-                80) { // TODO: This should be configurable by weapon
+                90) { // TODO: This should be configurable by weapon
                 Particle p;
                 p.data = pixel;
                 p.pos.x = x;
@@ -95,8 +99,9 @@ Game::Game(int width, int height)
     : _canvas{width, height} {
     _canvas.randomInit();
     _canvas.createBox(
-        SandCanvas::SandPixel{{255, mrand(0, 100), mrand(0, 100), 255},
-                              SandCanvas::SandPixel::Water},
+        SandCanvas::SandPixel{
+            {255, mrand<uint8_t>(0, 100), mrand<uint8_t>(0, 100), 255},
+            SandCanvas::SandPixel::Water},
         100,
         100,
         30,
@@ -116,4 +121,11 @@ Game::Game(int width, int height)
     }
 
     _tanks.back().isActive = true;
+
+    for (int i = 0; i < 100; ++i) {
+        _stars.push_back({
+            {mrand(0, width), mrand(0, height)},
+            mrand(0, 3),
+        });
+    }
 }

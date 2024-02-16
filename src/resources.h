@@ -1,6 +1,7 @@
 #pragma once
 
 #include "sdlpp/surface.hpp"
+#include <cstdint>
 #include <sstream>
 #include <string>
 
@@ -19,6 +20,42 @@ xx xx
   x
 x x x
 )_";
+
+constexpr auto starSrc1 = R"_(
+ x
+x x
+ x
+)_";
+
+constexpr auto starSrc2 = R"_(
+ x
+xxx
+ x
+)_";
+
+constexpr auto starSrc3 = R"_(
+xx
+xx
+)_";
+
+constexpr auto starSrc4 = R"_(
+x
+)_";
+
+struct Color {
+    uint8_t r = 255;
+    uint8_t g = 255;
+    uint8_t b = 255;
+    uint8_t a = 255;
+
+    uint8_t &operator[](int i) {
+        return (&r)[i];
+    }
+};
+
+inline uint8_t mix(uint_fast16_t a, uint_fast16_t b) {
+    return a * b / 255;
+}
 
 struct BitGraphics {
     int width = 0;
@@ -59,7 +96,11 @@ struct BitGraphics {
         }
     }
 
-    void draw(sdl::SurfaceView to, int x, int y, bool flipped = false) {
+    void draw(sdl::SurfaceView to,
+              int x,
+              int y,
+              bool flipped = false,
+              Color color = {}) {
         // auto dstRect = sdl::Rect{x - width / 2, y - height / 2, width,
         // height};
         x -= width / 2;
@@ -85,7 +126,7 @@ struct BitGraphics {
                         continue;
                     }
                     for (int i = 0; i < 4; ++i) {
-                        dest[i] = pixel[i];
+                        dest[i] = mix(pixel[i], color[i]);
                     }
                 }
             }
@@ -105,7 +146,7 @@ struct BitGraphics {
                         continue;
                     }
                     for (int i = 0; i < 4; ++i) {
-                        dest[i] = pixel[i];
+                        dest[i] = mix(pixel[i], color[i]);
                     }
                 }
             }
@@ -116,4 +157,15 @@ struct BitGraphics {
 struct Resources {
     BitGraphics tank{tankGfxSrc};
     BitGraphics crossHair{crossHairSrc};
+    BitGraphics star1{starSrc1};
+    BitGraphics star2{starSrc2};
+    BitGraphics star3{starSrc3};
+    BitGraphics star4{starSrc4};
+
+    std::array<BitGraphics *, 4> stars{
+        &star1,
+        &star2,
+        &star3,
+        &star4,
+    };
 };

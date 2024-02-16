@@ -137,9 +137,9 @@ struct SandCanvas {
                 auto &pixel = _pixels[y * _width + x];
                 if (mrand(0, 100) > 50) {
                     pixel.type = SandPixel::Sand;
-                    pixel.color = {mrand(0xe0, 0xff),
-                                   mrand(0xe6, 0xff),
-                                   mrand(0xe6, 0xff),
+                    pixel.color = {mrand<uint8_t>(0xe0, 0xff),
+                                   mrand<uint8_t>(0xe6, 0xff),
+                                   mrand<uint8_t>(0xe6, 0xff),
                                    255};
                 }
                 else {
@@ -171,11 +171,11 @@ struct SandCanvas {
                         surface.pixelData(x, y, i, 4) = (&pixel.color.r)[i];
                     }
                 }
-                else {
-                    for (int i = 0; i < 3; ++i) {
-                        surface.pixelData(x, y, i, 4) = 0;
-                    }
-                }
+                // else {
+                //     for (int i = 0; i < 3; ++i) {
+                //         surface.pixelData(x, y, i, 4) = 0;
+                //     }
+                // }
             }
         }
         surface.unlock();
