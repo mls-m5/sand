@@ -113,8 +113,12 @@ struct SandCanvas {
     }
 
     void randomInit() {
-        for (int y = 100; y < _height; ++y) {
-            for (int x = 0; x < _width; ++x) {
+        auto r1 = mrandf(0, 1);
+        auto r2 = mrandf(0, 1);
+        for (int x = 0; x < _width; ++x) {
+            auto h = sin(x / 100.f + r1 * 3.14) * 100 +
+                     sin(x / 200.f + r2 * 3.14) * 40;
+            for (int y = 200 + h; y < _height; ++y) {
                 auto &pixel = _pixels[y * _width + x];
                 if (mrand(0, 100) > 50) {
                     pixel.type = SandPixel::Sand;
