@@ -59,7 +59,7 @@ void Tank::update(Game &game) {
 }
 
 void Tank::draw(sdl::SurfaceView surface, Resources &res) {
-    res.tank.draw(surface, x, y);
+    res.tank.draw(surface, x, y, direction == -1);
     auto v = getV();
     if (isActive) {
         res.crossHair.draw(surface, x + v.x * 20, y + v.y * 20);

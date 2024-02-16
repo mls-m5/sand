@@ -46,7 +46,7 @@ struct BitGraphics {
                 for (auto c : line) {
                     if (c == 'x') {
                         auto pixel = sdl::Color{255, 255, 255, 255};
-                        for (int i = 0; i < 3; ++i) {
+                        for (int i = 0; i < 4; ++i) {
                             surface.pixelData(x, y, i, 4) = (&pixel.r)[i];
                         }
                     }
@@ -59,10 +59,57 @@ struct BitGraphics {
         }
     }
 
-    void draw(sdl::SurfaceView to, int x, int y) {
-        auto dstRect = sdl::Rect{x - width / 2, y - height / 2, width, height};
+    void draw(sdl::SurfaceView to, int x, int y, bool flipped = false) {
+        // auto dstRect = sdl::Rect{x - width / 2, y - height / 2, width,
+        // height};
+        x -= width / 2;
+        y -= height / 2;
 
-        to.blitScaled(surface, {}, dstRect);
+        // to.blitScaled(surface, {}, dstRect);
+
+        auto w = to->w;
+        auto h = to->h;
+
+        if (!flipped) {
+            for (auto tx = 0; tx < width; ++tx) {
+                for (auto ty = 0; ty < height; ++ty) {
+                    auto screenX = x + tx;
+                    auto screenY = y + ty;
+                    if (screenX < 0 || screenX >= w || screenY < 0 ||
+                        screenY >= h) {
+                        continue;
+                    }
+                    auto pixel = &surface.pixelData(tx, ty, 0, 4);
+                    auto dest = &to.pixelData(screenX, screenY, 0, 4);
+                    if (pixel[3] == 0) {
+                        continue;
+                    }
+                    for (int i = 0; i < 4; ++i) {
+                        dest[i] = pixel[i];
+                    }
+                }
+            }
+        }
+        else {
+            for (auto tx = 0; tx < width; ++tx) {
+                for (auto ty = 0; ty < height; ++ty) {
+                    auto screenX = x + tx;
+                    auto screenY = y + ty;
+                    if (screenX < 0 || screenX >= w || screenY < 0 ||
+                        screenY >= h) {
+                        continue;
+                    }
+                    auto pixel = &surface.pixelData(width - 1 - tx, ty, 0, 4);
+                    auto dest = &to.pixelData(screenX, screenY, 0, 4);
+                    if (pixel[3] == 0) {
+                        continue;
+                    }
+                    for (int i = 0; i < 4; ++i) {
+                        dest[i] = pixel[i];
+                    }
+                }
+            }
+        }
     }
 };
 

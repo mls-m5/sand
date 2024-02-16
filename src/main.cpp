@@ -53,10 +53,10 @@ int main(int argc, char **argv) {
     };
 
     for (bool running = true; running;) {
-        auto ms =
-            std::chrono::duration_cast<std::chrono::milliseconds>(
-                std::chrono::high_resolution_clock::now() - lastRenderedTime) -
-            16ms;
+        auto frameDuration =
+            std::chrono::high_resolution_clock::now() - lastRenderedTime;
+        auto ms = 16ms - frameDuration;
+        lastRenderedTime = std::chrono::high_resolution_clock::now();
 
         if (ms > 0ms) {
             std::this_thread::sleep_for(ms);
@@ -95,8 +95,6 @@ int main(int argc, char **argv) {
         // Draw the scaled down surface to the screen
         surface.blitScaled(offscreenSurface);
         window.updateSurface();
-
-        lastRenderedTime = std::chrono::high_resolution_clock::now();
     }
 
     return 0;
