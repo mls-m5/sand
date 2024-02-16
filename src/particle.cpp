@@ -11,14 +11,17 @@ void Particle::update(Game &game) {
 
     if (pixel.type != SandCanvas::SandPixel::None) {
         auto r = mrand(-1, 1);
-        for (int y = pos.y; y > 0; --y) {
-            auto &np = game.canvas().at(pos.x + r, y);
-            if (np.type == SandCanvas::SandPixel::None) {
-                np = data;
-                pos.y = y;
-                break;
-            }
-        }
+
+        // for (int y = pos.y; y > 0; --y) {
+        //     auto &np = game.canvas().at(pos.x + r, y);
+        //     if (np.type == SandCanvas::SandPixel::None) {
+        //         np = data;
+        //         pos.y = y;
+        //         break;
+        //     }
+        // }
+
+        game.canvas().forceInsertPixel(data, pos.x, pos.y);
         isDead = true;
     }
 }

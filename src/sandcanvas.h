@@ -177,4 +177,35 @@ struct SandCanvas {
         }
         surface.unlock();
     }
+
+    bool isInside(int x, int y) const {
+        return x >= 0 && x < _width && y >= 0 && y < _height;
+    }
+
+    /// Push everything above up
+    void forceInsertPixel(SandPixel p, int x, int y) {
+        if (!isInside(x, y)) {
+            return;
+        }
+
+        auto &pixel = at(x, y);
+        if (!pixel) {
+            pixel = p;
+            return;
+        }
+
+        auto tx = x;
+        for (int ty = y; ty >= 0; --ty) {
+            auto &np = at(tx, ty);
+            if (!np) {
+                np = p;
+                break;
+            }
+            tx += mrand(-1, 1);
+            tx = std::max(0, tx);
+            tx = std::min(_width - 1, tx);
+
+            std::swap(pixel, np);
+        }
+    }
 };

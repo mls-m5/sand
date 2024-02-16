@@ -47,7 +47,9 @@ void Game::draw(sdl::SurfaceView surface) {
 }
 
 void Game::explosion(int ex, int ey, int size) {
+
     for (auto y = ey - size; y < ey + size; y++) {
+        // for (auto y = ey + size; y > ey - size; y--) {
         for (auto x = ex - size; x < ex + size; x++) {
             if (x < 0 || x >= _canvas._width || y < 0 || y >= _canvas._height) {
                 continue;
