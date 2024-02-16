@@ -80,16 +80,12 @@ struct SandCanvas {
                 if (auto &downRight = at(x + rx, y);
                     downRight.type == SandPixel::None ||
                     downRight.type == SandPixel::Water) {
-                    // downRight = pixel;
-                    // pixel.type = SandPixel::None;
                     std::swap(pixel, downRight);
                     return;
                 }
                 else if (auto &downLeft = at(x - rx, y);
                          downLeft.type == SandPixel::None ||
                          downLeft.type == SandPixel::Water) {
-                    // downLeft = pixel;
-                    // pixel.type = SandPixel::None;
                     std::swap(pixel, downLeft);
                     return;
                 }

@@ -126,6 +126,10 @@ Game::Game(int width, int height)
         _stars.push_back({
             {mrand(0, width), mrand(0, height)},
             mrand(0, 3),
+            Color{mrand<uint8_t>(0, 255),
+                  mrand<uint8_t>(0, 255),
+                  mrand<uint8_t>(0, 255),
+                  255},
         });
     }
 }
