@@ -12,6 +12,7 @@ add_executable(
     src/projectile.cpp
     src/particle.cpp
     src/star.cpp
+    src/smoke.cpp
     )
 
 target_compile_features(

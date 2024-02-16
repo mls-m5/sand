@@ -6,6 +6,7 @@
 #include "resources.h"
 #include "sandcanvas.h"
 #include "sdlpp/surface.hpp"
+#include "smoke.h"
 #include "star.h"
 #include "tank.h"
 #include <vector>
@@ -17,6 +18,7 @@ struct Game {
     std::vector<Projectile> _projectiles;
     std::vector<Particle> _particles;
     std::vector<Star> _stars;
+    std::vector<Smoke> _smoke;
 
     Resources _res;
 

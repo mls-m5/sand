@@ -19,6 +19,10 @@ void Game::update() {
         p.update(*this);
     }
 
+    for (auto &s : _smoke) {
+        s.update(*this);
+    }
+
     _projectiles.erase(std::remove_if(_projectiles.begin(),
                                       _projectiles.end(),
                                       [](auto &proj) { return proj.isDead; }),
@@ -28,6 +32,11 @@ void Game::update() {
                                     _particles.end(),
                                     [](auto &p) { return p.isDead; }),
                      _particles.end());
+
+    _smoke.erase(std::remove_if(_smoke.begin(),
+                                _smoke.end(),
+                                [](auto &s) { return s.isDead; }),
+                 _smoke.end());
 }
 
 void Game::fillBackground(sdl::SurfaceView surface) {
@@ -60,11 +69,11 @@ void Game::draw(sdl::SurfaceView surface) {
         proj.draw(surface, _res);
     }
 
-    drawPixels(surface, _particles);
+    ::draw(surface, _particles);
+    ::draw(surface, _smoke);
 }
 
 void Game::explosion(int ex, int ey, int size) {
-
     for (auto y = ey - size; y < ey + size; y++) {
         // for (auto y = ey + size; y > ey - size; y--) {
         for (auto x = ex - size; x < ex + size; x++) {
@@ -92,15 +101,28 @@ void Game::explosion(int ex, int ey, int size) {
                 p.vel.y = mrandf(-4, 1);
 
                 if (pixel.type == SandCanvas::SandPixel::Sand) {
-                    p.data.color.r /= 1.2;
-                    p.data.color.g /= 1.2;
-                    p.data.color.b /= 1.2;
+                    p.data.color.r /= 1.1;
+                    p.data.color.g /= 1.1;
+                    p.data.color.b /= 1.1;
                 }
                 _particles.push_back(p);
             }
 
             pixel = SandCanvas::SandPixel{{255, 0, 0, 255},
                                           SandCanvas::SandPixel::None};
+
+            if (mrand(0, 100) < 99) {
+                Smoke s;
+                s.pos.x = x;
+                s.pos.y = y;
+                // s.vel.x = mrandf(-1, 1);
+                // s.vel.y = mrandf(-4, 0.1);
+                s.vel.x = mrandf(-1, 1);
+                s.vel.y = mrandf(-4, 1);
+
+                s.color = {255, 255, 255, 255};
+                _smoke.push_back(s);
+            }
         }
     }
 }

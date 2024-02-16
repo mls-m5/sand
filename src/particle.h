@@ -15,5 +15,4 @@ struct Particle {
     void update(struct Game &game);
 };
 
-void drawPixels(sdl::SurfaceView surface,
-                const std::vector<Particle> &particles);
+void draw(sdl::SurfaceView surface, const std::vector<Particle> &particles);
