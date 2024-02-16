@@ -137,7 +137,10 @@ struct SandCanvas {
                 auto &pixel = _pixels[y * _width + x];
                 if (mrand(0, 100) > 50) {
                     pixel.type = SandPixel::Sand;
-                    pixel.color = {0xd0, 0xf6, 0xf6, 255};
+                    pixel.color = {mrand(0xe0, 0xff),
+                                   mrand(0xe6, 0xff),
+                                   mrand(0xe6, 0xff),
+                                   255};
                 }
                 else {
                     pixel.type = SandPixel::None;

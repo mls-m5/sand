@@ -9,7 +9,8 @@ void Particle::update(Game &game) {
 
     auto &pixel = game._canvas.at(pos.x, pos.y);
 
-    if (pixel.type != SandCanvas::SandPixel::None) {
+    if (pixel.type != SandCanvas::SandPixel::None ||
+        pos.y >= game._canvas._height - 1) {
         auto r = mrand(-1, 1);
 
         // for (int y = pos.y; y > 0; --y) {

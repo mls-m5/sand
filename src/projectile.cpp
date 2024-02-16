@@ -1,7 +1,7 @@
 #include "projectile.h"
 #include "game.h"
-#include "mrand.h"
 #include "resources.h"
+#include "sandcanvas.h"
 
 void Projectile::update(Game &game) {
     x += vx;
@@ -15,9 +15,13 @@ void Projectile::update(Game &game) {
 
     auto &pixel = game._canvas.at(x, y);
 
-    if (pixel) {
-        game.explosion(x, y, 20);
+    if (pixel.matches(settings.hitType)) {
+        game.explosion(x, y, 30);
         isDead = true;
+    }
+    else if (pixel == SandCanvas::SandPixel::Water) {
+        vx *= 0.8;
+        vy *= 0.8;
     }
 }
 

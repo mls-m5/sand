@@ -1,8 +1,8 @@
 #pragma once
 
 struct Vecf {
-    float x;
-    float y;
+    float x = 0;
+    float y = 0;
 
     Vecf operator+(const Vecf &other) const {
         return Vecf{x + other.x, y + other.y};
