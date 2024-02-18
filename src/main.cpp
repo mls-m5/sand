@@ -54,7 +54,7 @@ int main(int argc, char **argv) {
     };
 
     auto layout = Layout{};
-    layout._visible = false;
+    // layout._visible = false;
     setupGui(layout);
 
     for (bool running = true; running;) {
@@ -90,8 +90,12 @@ int main(int argc, char **argv) {
                     game.controls.setKey(*c, false);
                 }
                 break;
-            case SDL_MOUSEBUTTONDOWN:
+            case SDL_MOUSEBUTTONDOWN: {
+                auto dims = window.size();
+                event->button.x = event->button.x * canvasWidth / dims.w;
+                event->button.y = event->button.y * canvasHeight / dims.h;
                 layout.mouseDown(event->button);
+            }
             }
         }
 
