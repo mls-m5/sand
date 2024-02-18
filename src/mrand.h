@@ -12,3 +12,7 @@ inline T mrand(T min, T max) {
 inline float mrandf(float min, float max) {
     return std::uniform_real_distribution<float>{min, max}(randomGenerator);
 }
+
+inline float nrandf(float mean, float stddev) {
+    return std::normal_distribution<float>{mean, stddev}(randomGenerator);
+}

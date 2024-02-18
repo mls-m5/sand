@@ -54,6 +54,7 @@ int main(int argc, char **argv) {
     };
 
     auto layout = Layout{};
+    layout._visible = false;
     setupGui(layout);
 
     for (bool running = true; running;) {

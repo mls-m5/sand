@@ -74,6 +74,21 @@ void Game::draw(sdl::SurfaceView surface) {
 }
 
 void Game::explosion(int ex, int ey, int size) {
+    struct ExplosionSettings {
+        int smokeFromAir = 90;
+        int smokeFromDirt = 99;
+        int dirtPercistance = 90;
+        float directionDirtAmount = 1;
+        float randomDirtAmound = .1;
+        float verticalDirtVelocity = -2;
+
+        float smokeDirVelocity = -4;
+        float randomSmokeVelocity = 1;
+        float verticalSmokeVelocity = -2;
+    };
+
+    auto settings = ExplosionSettings{};
+
     for (auto y = ey - size; y < ey + size; y++) {
         // for (auto y = ey + size; y > ey - size; y--) {
         for (auto x = ex - size; x < ex + size; x++) {
@@ -81,24 +96,52 @@ void Game::explosion(int ex, int ey, int size) {
                 continue;
             }
 
-            if (std::hypot(x - ex, y - ey) > size) {
+            auto dx = x - ex;
+            auto dy = y - ey;
+            auto d = std::hypot(dx, dy);
+            if (d > size) {
                 continue;
             }
 
+            auto nx = dx / d;
+            auto ny = dy / d;
+
             auto &pixel = _canvas.at(x, y);
+
+            if (mrand(0, 100) <
+                (pixel ? settings.smokeFromDirt : settings.smokeFromAir)) {
+                Smoke s;
+                s.pos.x = x;
+                s.pos.y = y;
+
+                s.vel.x = nrandf(0, settings.randomSmokeVelocity) +
+                          nx * settings.smokeDirVelocity;
+                s.vel.y = settings.verticalSmokeVelocity +
+                          nrandf(0, settings.randomSmokeVelocity) * ny *
+                              settings.smokeDirVelocity;
+
+                s.color = {255, 255, 255, 255};
+                _smoke.push_back(s);
+            }
 
             if (pixel.type == SandCanvas::SandPixel::None) {
                 continue;
             }
 
             if (mrand(0, 100) <
-                90) { // TODO: This should be configurable by weapon
+                settings.dirtPercistance) { // TODO: This should be configurable
+                                            // by weapon
                 Particle p;
                 p.data = pixel;
                 p.pos.x = x;
                 p.pos.y = y;
-                p.vel.x = mrandf(-1, 1);
-                p.vel.y = mrandf(-4, 1);
+                // p.vel.x = mrandf(-1, 1);
+                // p.vel.y = mrandf(-4, 1);
+                p.vel.x = nrandf(0, settings.randomDirtAmound) +
+                          nx * settings.directionDirtAmount;
+                p.vel.y = +settings.verticalDirtVelocity +
+                          nrandf(0, settings.directionDirtAmount) +
+                          ny * settings.directionDirtAmount;
 
                 if (pixel.type == SandCanvas::SandPixel::Sand) {
                     p.data.color.r /= 1.1;
@@ -110,19 +153,6 @@ void Game::explosion(int ex, int ey, int size) {
 
             pixel = SandCanvas::SandPixel{{255, 0, 0, 255},
                                           SandCanvas::SandPixel::None};
-
-            if (mrand(0, 100) < 99) {
-                Smoke s;
-                s.pos.x = x;
-                s.pos.y = y;
-                // s.vel.x = mrandf(-1, 1);
-                // s.vel.y = mrandf(-4, 0.1);
-                s.vel.x = mrandf(-1, 1);
-                s.vel.y = mrandf(-4, 1);
-
-                s.color = {255, 255, 255, 255};
-                _smoke.push_back(s);
-            }
         }
     }
 }
