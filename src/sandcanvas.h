@@ -4,10 +4,9 @@
 #include "resources.h"
 #include "sdlpp/pixels.hpp"
 #include "sdlpp/surface.hpp"
-
 #include <cstdint>
-#include <type_traits>
 #include <vector>
+
 struct SandCanvas {
     struct SandPixel {
         enum Type {

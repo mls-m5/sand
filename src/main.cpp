@@ -1,5 +1,6 @@
 
 #include "game.h"
+#include "menu.h"
 #include "sdlpp/events.hpp"
 #include "sdlpp/surface.hpp"
 #include "sdlpp/window.hpp"
@@ -52,6 +53,9 @@ int main(int argc, char **argv) {
         }
     };
 
+    auto layout = Layout{};
+    setupGui(layout);
+
     for (bool running = true; running;) {
         auto frameDuration =
             std::chrono::high_resolution_clock::now() - lastRenderedTime;
@@ -85,12 +89,16 @@ int main(int argc, char **argv) {
                     game.controls.setKey(*c, false);
                 }
                 break;
+            case SDL_MOUSEBUTTONDOWN:
+                layout.mouseDown(event->button);
             }
         }
 
         game.update();
 
         game.draw(offscreenSurface);
+
+        layout.draw(offscreenSurface);
 
         // Draw the scaled down surface to the screen
         surface.blitScaled(offscreenSurface);
