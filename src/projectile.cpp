@@ -8,14 +8,14 @@ void Projectile::update(Game &game) {
     y += vy;
     vy += 0.1;
 
-    if (x < 0 || x >= game._canvas._width || y < 0 ||
-        y >= game._canvas._height) {
+    if (x < 0 || x >= game._canvas._width || y < 0) {
+        isDead = true;
         return;
     }
 
     auto &pixel = game._canvas.at(x, y);
 
-    if (pixel.matches(settings.hitType)) {
+    if (pixel.matches(settings.hitType) || y >= game.canvas().height() - 1) {
         game.explosion(x, y, 30);
         isDead = true;
     }

@@ -160,6 +160,7 @@ void Game::explosion(int ex, int ey, int size) {
 void Game::addProjectile(Projectile proj) {
     _projectiles.push_back(proj);
 }
+
 Game::Game(int width, int height)
     : _canvas{width, height} {
     _canvas.randomInit();

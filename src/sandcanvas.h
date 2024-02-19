@@ -193,4 +193,12 @@ struct SandCanvas {
             std::swap(pixel, np);
         }
     }
+
+    int width() const {
+        return _width;
+    }
+
+    int height() const {
+        return _height;
+    }
 };
