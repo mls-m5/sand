@@ -5,6 +5,8 @@
 #include <array>
 #include <cmath>
 #include <functional>
+#include <glm/fwd.hpp>
+#include <glm/glm.hpp>
 #include <memory>
 #include <vector>
 
@@ -23,22 +25,15 @@ struct View {
 template <typename T>
 struct Animation /*: AnimationBase*/ {
     float t = 0;
-    T _from;
-    T _to;
-
-    T &from() {
-        return _from;
-    }
-
-    T &to() {
-        return _to;
-    }
+    T from;
+    T to;
+    float delay = 0;
 
     T lerp() {
         auto res = T{};
 
-        auto a = _from.get();
-        auto b = _to.get();
+        auto a = from.get();
+        auto b = to.get();
 
         auto r = res.get();
         for (size_t i = 0; i < a.size(); ++i) {
@@ -49,6 +44,10 @@ struct Animation /*: AnimationBase*/ {
     }
 
     void step(float dt) {
+        if (delay > 0) {
+            delay -= dt;
+            return;
+        }
         t += dt;
 
         if (t > 1) {
@@ -61,6 +60,27 @@ struct Animation /*: AnimationBase*/ {
     }
 };
 
+void drawRect(sdl::SurfaceView surface,
+              int x,
+              int y,
+              int width,
+              int height,
+              sdl::Color color) {
+    auto rect = sdl::Rect{x, y, width, height};
+    surface.fillRect(rect, color);
+}
+
+void drawRect(sdl::SurfaceView surface,
+              int x,
+              int y,
+              int width,
+              int height,
+              glm::vec4 color) {
+    auto rect = sdl::Rect{x, y, width, height};
+    auto i = glm::u8vec4{color};
+    surface.fillRect(rect, {i.r, i.g, i.b, i.a});
+}
+
 struct Button : public View {
     struct State {
         float x = 0;
@@ -68,20 +88,34 @@ struct Button : public View {
         float width = 100;
         float height = 100;
 
-        float r = 0;
-        float g = 0;
-        float b = 0;
-        float a = 255;
+        glm::vec4 color = {0, 0, 0, 255};
+        glm::vec4 borderColor = {255, 255, 255, 255};
 
-        sdl::Color color() const {
-            return sdl::Color{static_cast<uint8_t>(r),
-                              static_cast<uint8_t>(g),
-                              static_cast<uint8_t>(b),
-                              static_cast<uint8_t>(a)};
+        sdl::Color sdlColor() const {
+            auto ucolor = glm::u8vec4{color};
+            return sdl::Color{
+                ucolor.r,
+                ucolor.g,
+                ucolor.b,
+                ucolor.a,
+            };
         }
 
         auto get() {
-            return std::array{&x, &y, &width, &height, &r, &g, &b, &a};
+            return std::array{
+                &x,
+                &y,
+                &width,
+                &height,
+                &color.r,
+                &color.g,
+                &color.b,
+                &color.a,
+                &borderColor.r,
+                &borderColor.g,
+                &borderColor.b,
+                &borderColor.a,
+            };
         }
 
         State &position(int x, int y) {
@@ -122,14 +156,27 @@ struct Button : public View {
             }
         }
 
-        auto rect = sdl::Rect{
-            static_cast<int>(state.x),
-            static_cast<int>(state.y),
-            static_cast<int>(state.width),
-            static_cast<int>(state.height),
-        };
+        drawRect(surface,
+                 state.x,
+                 state.y,
+                 state.width,
+                 state.height,
+                 state.sdlColor());
 
-        surface.fillRect(rect, state.color());
+        drawRect(surface, state.x, state.y, state.width, 1, state.borderColor);
+        drawRect(surface,
+                 state.x,
+                 state.y + state.height - 1,
+                 state.width,
+                 1,
+                 state.borderColor);
+        drawRect(surface, state.x, state.y, 1, state.height, state.borderColor);
+        drawRect(surface,
+                 state.x + state.width - 1,
+                 state.y,
+                 1,
+                 state.height,
+                 state.borderColor);
     }
 
     auto &state() {
@@ -187,31 +234,51 @@ struct Layout : public View {
 };
 
 template <typename T>
-auto animateIn(T &button) -> std::shared_ptr<Animation<typename T::State>> {
+auto animateIn(T &button, float delay = 0)
+    -> std::shared_ptr<Animation<typename T::State>> {
     auto animation = std::make_shared<Animation<Button::State>>();
-    animation->to() = animation->from() = button.state();
-    animation->from().position(-100, -100);
+    animation->to = animation->from = button.state();
+    animation->from.x = -100;
+    ;
+    animation->delay = delay;
     return animation;
 }
 
 template <typename T>
-auto animateOut(T &button) -> std::shared_ptr<Animation<typename T::State>> {
+auto animateOut(T &button, float delay = 0)
+    -> std::shared_ptr<Animation<typename T::State>> {
     auto animation = std::make_shared<Animation<Button::State>>();
-    animation->from() = button.state();
-    animation->to() = button.state();
-    animation->to().position(-100, -100);
+    animation->from = button.state();
+    animation->to = button.state();
+    animation->to.x = -100;
+    animation->delay = delay;
     return animation;
 }
 
 // Test function: Refactor
 void setupGui(Layout &layout) {
-    auto &button = layout.createChild<Button>();
-    button
-        .state() //
-        .position(100, 100)
-        .size(100, 100);
 
-    button.animation(animateIn(button));
+    auto buttons = std::vector<Button *>{};
 
-    button.onClick([&]() { button.animation(animateOut(button)); });
+    for (size_t i = 0; i < 3; ++i) {
+        auto &button = layout.createChild<Button>();
+        button
+            .state() //
+            .position(100, 100 + i * 30)
+            .size(100, 20);
+
+        button.animation(animateIn(button, i * 1));
+
+        buttons.push_back(&button);
+    }
+
+    for (auto button : buttons) {
+        button->onClick([buttons]() {
+            int i = 0;
+            for (auto button : buttons) {
+                button->animation(animateOut(*button, i * 1));
+                ++i;
+            }
+        });
+    }
 }

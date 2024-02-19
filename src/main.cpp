@@ -79,7 +79,6 @@ int main(int argc, char **argv) {
                 break;
 
             case SDL_KEYDOWN:
-                // game.controls.isSpace = true;
                 if (auto c = getControlEnum(event->key.keysym.sym)) {
                     game.controls.setKey(*c, true);
                 }
