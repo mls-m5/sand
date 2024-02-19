@@ -5,6 +5,7 @@
 #include "sdlpp/surface.hpp"
 #include "sdlpp/window.hpp"
 #include <SDL2/SDL_events.h>
+#include <SDL2/SDL_keycode.h>
 #include <chrono>
 #include <thread>
 
@@ -32,7 +33,7 @@ int main(int argc, char **argv) {
 
     auto offscreenSurface = createOffscreenSurface(canvasWidth, canvasHeight);
 
-    auto game = Game{canvasWidth, canvasHeight};
+    auto game = std::make_unique<Game>(canvasWidth, canvasHeight);
 
     auto lastRenderedTime = std::chrono::high_resolution_clock::now();
 
@@ -79,14 +80,21 @@ int main(int argc, char **argv) {
                 break;
 
             case SDL_KEYDOWN:
+                if (event->key.keysym.sym == SDLK_F2) {
+                    game = std::make_unique<Game>(canvasWidth, canvasHeight);
+                }
                 if (auto c = getControlEnum(event->key.keysym.sym)) {
-                    game.controls.setKey(*c, true);
+                    if (game) {
+                        game->controls.setKey(*c, true);
+                    }
                 }
 
                 break;
             case SDL_KEYUP:
                 if (auto c = getControlEnum(event->key.keysym.sym)) {
-                    game.controls.setKey(*c, false);
+                    if (game) {
+                        game->controls.setKey(*c, false);
+                    }
                 }
                 break;
             case SDL_MOUSEBUTTONDOWN: {
@@ -98,9 +106,10 @@ int main(int argc, char **argv) {
             }
         }
 
-        game.update();
-
-        game.draw(offscreenSurface);
+        if (game) {
+            game->update();
+            game->draw(offscreenSurface);
+        }
 
         layout.draw(offscreenSurface);
 
