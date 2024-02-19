@@ -15,10 +15,12 @@ struct Controls {
 
     struct State {
         int _state = 0;
-        bool _isNew = 0;
+        bool _isNewPressed = 0;
+        bool _isNewReleased = 0;
 
         void setValue(bool value) {
-            _isNew = value && (_state != value);
+            _isNewPressed = value && (_state != value);
+            _isNewReleased = !value && (_state != value);
             _state = value;
         }
 
@@ -27,8 +29,16 @@ struct Controls {
         }
 
         bool isNewPress() {
-            if (_isNew) {
-                _isNew = false;
+            if (_isNewPressed) {
+                _isNewPressed = false;
+                return true;
+            }
+            return false;
+        }
+
+        bool isNewRelease() {
+            if (_isNewReleased) {
+                _isNewReleased = false;
                 return true;
             }
             return false;

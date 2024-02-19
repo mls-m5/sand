@@ -16,7 +16,7 @@ void Projectile::update(Game &game) {
     auto &pixel = game._canvas.at(x, y);
 
     if (pixel.matches(settings.hitType) || y >= game.canvas().height() - 1) {
-        game.explosion(x, y, 30);
+        game.explosion(x, y, 30 / 3);
         isDead = true;
     }
     else if (pixel == SandCanvas::SandPixel::Water) {

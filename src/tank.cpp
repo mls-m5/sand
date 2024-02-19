@@ -31,13 +31,18 @@ void Tank::update(Game &game) {
     }
 
     if (isActive) {
-        if (game.controls.at(Controls::Fire).isNewPress()) {
+        if (game.controls.at(Controls::Fire).isPressed()) {
+            charge += 0.1;
+        }
+
+        if (game.controls.at(Controls::Fire).isNewRelease()) {
             game.addProjectile(Projectile{
                 static_cast<float>(x),
                 static_cast<float>(y),
-                getV().x * 4,
-                getV().y * 4,
+                getV().x * charge,
+                getV().y * charge,
             });
+            charge = 0;
         }
 
         if (game.controls.at(Controls::Left).isPressed()) {

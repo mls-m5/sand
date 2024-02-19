@@ -21,6 +21,7 @@ struct Tank {
     bool isDead = false;
 
     float angle = 1;
+    float charge = 0;
 
     int direction = 1;
 
