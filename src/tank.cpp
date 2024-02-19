@@ -65,3 +65,24 @@ void Tank::draw(sdl::SurfaceView surface, Resources &res) {
         res.crossHair.draw(surface, x + v.x * 20, y + v.y * 20);
     }
 }
+
+void Tank::damage(Game &game, int amount) {
+    if (isDead) {
+        return;
+    }
+    hp -= amount;
+    if (hp <= 0) {
+        isActive = false;
+        isDead = true;
+        game.explosion(x, y, 80);
+    }
+}
+
+bool Tank::isCollision(float x, float y, float size) {
+    if (isDead) {
+        return false;
+    }
+    auto dx = x - this->x;
+    auto dy = y - this->y;
+    return dx * dx + dy * dy < size * size;
+}

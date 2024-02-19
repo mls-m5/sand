@@ -23,6 +23,11 @@ void Game::update() {
         s.update(*this);
     }
 
+    _tanks.erase(std::remove_if(_tanks.begin(),
+                                _tanks.end(),
+                                [](auto &tank) { return tank.isDead; }),
+                 _tanks.end());
+
     _projectiles.erase(std::remove_if(_projectiles.begin(),
                                       _projectiles.end(),
                                       [](auto &proj) { return proj.isDead; }),
@@ -88,6 +93,12 @@ void Game::explosion(int ex, int ey, int size) {
     };
 
     auto settings = ExplosionSettings{};
+
+    for (auto &tank : _tanks) {
+        if (tank.isCollision(ex, ey, size)) {
+            tank.damage(*this, 50);
+        }
+    }
 
     for (auto y = ey - size; y < ey + size; y++) {
         // for (auto y = ey + size; y > ey - size; y--) {

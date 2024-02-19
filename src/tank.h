@@ -7,7 +7,6 @@
 #include <cmath>
 
 struct Tank {
-
     struct Settings {
         SandCanvas::SandPixel::Type groundType = SandCanvas::SandPixel::Sand;
     };
@@ -18,6 +17,8 @@ struct Tank {
     int y = 0;
     int hp = 100;
     bool isActive = false;
+
+    bool isDead = false;
 
     float angle = 1;
 
@@ -30,4 +31,8 @@ struct Tank {
     void update(struct Game &game);
 
     void draw(sdl::SurfaceView surface, Resources &res);
+
+    void damage(Game &game, int amount);
+
+    bool isCollision(float x, float y, float size);
 };
