@@ -52,6 +52,7 @@ void Tank::update(Game &game) {
                 static_cast<float>(y),
                 getV().x * charge * multiplier,
                 getV().y * charge * multiplier,
+                this,
             });
             charge = 0;
         }
@@ -127,5 +128,6 @@ bool Tank::isCollision(float x, float y, float size) {
     }
     auto dx = x - this->x;
     auto dy = y - this->y;
-    return dx * dx + dy * dy < size * size;
+    auto s = this->size + size;
+    return dx * dx + dy * dy < s * s;
 }

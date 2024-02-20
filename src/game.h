@@ -11,8 +11,14 @@
 #include "tank.h"
 #include <vector>
 
+struct GameplaySettings {
+    bool wrapAround = true;
+};
+
 struct Game {
     SandCanvas _canvas;
+
+    GameplaySettings _settings;
 
     std::vector<Tank> _tanks;
     std::vector<Projectile> _projectiles;
@@ -43,4 +49,10 @@ struct Game {
     Resources &res() {
         return _res;
     }
+
+    GameplaySettings &settings() {
+        return _settings;
+    }
+
+    bool isCollision(float x, float y, float size, Tank *ignore = nullptr);
 };

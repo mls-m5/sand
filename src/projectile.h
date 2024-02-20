@@ -12,6 +12,9 @@ struct Projectile {
     float y = 0;
     float vx = 0;
     float vy = 0;
+    struct Tank *source = nullptr;
+
+    float size = 1;
 
     bool isDead = false;
 

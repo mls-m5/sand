@@ -23,6 +23,8 @@ struct Tank {
     float angle = 1;
     float charge = 0;
 
+    float size = 4;
+
     int direction = 1;
 
     Vecf getV() {

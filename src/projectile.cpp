@@ -4,6 +4,9 @@
 #include "sandcanvas.h"
 
 void Projectile::update(Game &game) {
+    if (isDead) {
+        return;
+    }
     x += vx;
     y += vy;
     vy += 0.1;
@@ -12,14 +15,31 @@ void Projectile::update(Game &game) {
         return;
     }
 
-    if (x >= game.canvas().width() || x < 0 || y >= game.canvas().height()) {
+    if (y >= game.canvas().height()) {
         isDead = true;
         return;
     }
 
+    if (x >= game.canvas().width() || x < 0) {
+        if (!game.settings().wrapAround) {
+            isDead = true;
+            return;
+        }
+        x = std::fmod(x + game.canvas().width(), game.canvas().width());
+    }
+
     auto &pixel = game.canvas().at(x, y);
 
+    auto isHit = false;
+
     if (pixel.matches(settings.hitType) || y >= game.canvas().height() - 1) {
+        isHit = true;
+    }
+    else if (game.isCollision(x, y, size, source)) {
+        isHit = true;
+    }
+
+    if (isHit) {
         game.explosion(x, y, 30 / 3);
         isDead = true;
     }

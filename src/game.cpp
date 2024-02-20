@@ -172,6 +172,18 @@ void Game::addProjectile(Projectile proj) {
     _projectiles.push_back(proj);
 }
 
+bool Game::isCollision(float x, float y, float size, Tank *ignore) {
+    for (auto &tank : _tanks) {
+        if (&tank == ignore) {
+            continue;
+        }
+        if (tank.isCollision(x, y, size)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 Game::Game(int width, int height)
     : _canvas{width, height} {
     _canvas.randomInit();
