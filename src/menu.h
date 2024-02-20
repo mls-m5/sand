@@ -1,5 +1,6 @@
 #pragma once
 
+#include "draw.h"
 #include "sdlpp/surface.hpp"
 #include <SDL2/SDL_events.h>
 #include <array>
@@ -59,16 +60,6 @@ struct Animation /*: AnimationBase*/ {
         return this->t > 1;
     }
 };
-
-void drawRect(sdl::SurfaceView surface,
-              int x,
-              int y,
-              int width,
-              int height,
-              sdl::Color color) {
-    auto rect = sdl::Rect{x, y, width, height};
-    surface.fillRect(rect, color);
-}
 
 void drawRect(sdl::SurfaceView surface,
               int x,

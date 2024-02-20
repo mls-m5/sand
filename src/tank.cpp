@@ -1,5 +1,6 @@
 #include "tank.h"
 #include "controls.h"
+#include "draw.h"
 #include "game.h"
 #include "projectile.h"
 
@@ -31,16 +32,26 @@ void Tank::update(Game &game) {
     }
 
     if (isActive) {
-        if (game.controls.at(Controls::Fire).isPressed()) {
-            charge += 0.1;
+        const auto chargeStep = 0.01f;
+        if (game.controls.at(Controls::Fire).isNewPress()) {
+            charge += chargeStep;
         }
 
-        if (game.controls.at(Controls::Fire).isNewRelease()) {
+        if (game.controls.at(Controls::Fire).isPressed() && charge) {
+            charge += chargeStep;
+            if (charge > 1) {
+                charge = 1;
+                charge = 0;
+            }
+        }
+
+        if (game.controls.at(Controls::Fire).isNewRelease() && charge) {
+            const auto multiplier = 10.f;
             game.addProjectile(Projectile{
                 static_cast<float>(x),
                 static_cast<float>(y),
-                getV().x * charge,
-                getV().y * charge,
+                getV().x * charge * multiplier,
+                getV().y * charge * multiplier,
             });
             charge = 0;
         }
@@ -64,10 +75,37 @@ void Tank::update(Game &game) {
 }
 
 void Tank::draw(sdl::SurfaceView surface, Resources &res) {
+
+    // Draw pipe
+    auto len = 5;
+    auto pipeEnd = Vecf{x + getV().x * len, y + getV().y * 5};
+    drawLine(
+        surface, x, y, pipeEnd.x, pipeEnd.y, sdl::Color{255, 255, 255, 255});
+
+    if (charge) {
+        drawLine(surface,
+                 pipeEnd.x + getV().x * charge * 40,
+                 pipeEnd.y + getV().y * charge * 40,
+                 pipeEnd.x,
+                 pipeEnd.y,
+                 sdl::Color{0, 0, 255, 255});
+        // for (int i = 0; i < charge * 40; ++i) {
+        //     auto dx = std::cos(angle) * i;
+        //     auto dy = -std::sin(angle) * i;
+        //     auto x = this->x + dx * direction;
+        //     auto y = this->y + dy;
+        //     auto pixel = &surface.pixelData(x, y, 0, 4);
+        //     pixel[0] = 0;
+        //     pixel[1] = 0;
+        //     pixel[2] = 255;
+        //     pixel[3] = 255;
+        // }
+    }
+
     res.tank.draw(surface, x, y, direction == -1);
     auto v = getV();
     if (isActive) {
-        res.crossHair.draw(surface, x + v.x * 20, y + v.y * 20);
+        res.crossHair.draw(surface, x + v.x * 40, y + v.y * 40);
     }
 }
 
