@@ -1,6 +1,7 @@
 #pragma once
 
 #include "sdlpp/surface.hpp"
+#include <array>
 #include <cstdint>
 #include <sstream>
 #include <string>

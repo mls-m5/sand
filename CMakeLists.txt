@@ -27,5 +27,26 @@ target_link_libraries(
     PRIVATE
     ${CMAKE_THREAD_LIBS_INIT}
     sdlpp
-
     )
+
+
+
+target_include_directories(
+    mjm-gamejam-2024
+    PUBLIC
+    ${glm_SOURCE_DIR}
+)
+
+
+# Configure for Emscripten
+if(EMSCRIPTEN)
+    message(STATUS "Emscripten detected: Configuring for WebAssembly HTML output")
+
+    set(CMAKE_EXECUTABLE_SUFFIX ".html")
+
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -s USE_SDL=2")
+    # set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} --shell-file shell_minimal.html")
+
+    # Ensure the output file is `index.html`
+    set_target_properties(mjm-gamejam-2024 PROPERTIES OUTPUT_NAME "index")
+endif()

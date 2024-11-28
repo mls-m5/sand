@@ -38,7 +38,7 @@ struct Animation /*: AnimationBase*/ {
 
         auto r = res.get();
         for (size_t i = 0; i < a.size(); ++i) {
-            *r.at(i) = std::lerp<float>(*a.at(i), *b.at(i), t);
+            *r.at(i) = std::lerp(*a.at(i), *b.at(i), t);
         }
 
         return res;

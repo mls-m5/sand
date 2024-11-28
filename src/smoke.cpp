@@ -37,7 +37,10 @@ void Smoke::update(Game &game) {
 
     heat *= mrandf(0.97, 0.99);
 
-    color = {255 * heat * 0, 255 * heat, 255 * heat, 255 * heat};
+    color = {static_cast<uint8_t>(255 * heat * 0),
+             static_cast<uint8_t>(255 * heat),
+             static_cast<uint8_t>(255 * heat),
+             static_cast<uint8_t>(255 * heat)};
 
     if (heat < 0.01) {
         isDead = true;
