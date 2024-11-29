@@ -7,6 +7,8 @@
 #include <SDL2/SDL_events.h>
 #include <SDL2/SDL_keycode.h>
 #include <chrono>
+#include <iostream>
+#include <stdexcept>
 #include <thread>
 #if __has_include(<emscripten.h>)
 #include <emscripten.h>
@@ -61,6 +63,11 @@ struct App {
     Layout layout;
 
     App() {
+        if (!offscreenSurface || !surface->w) {
+            std::cout << "screen surface could not be created" << std::endl;
+            throw std::runtime_error{"Could not create screen surface"};
+        }
+
         setupGui(layout);
     }
 
