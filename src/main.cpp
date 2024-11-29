@@ -117,7 +117,7 @@ struct App {
             game->draw(offscreenSurface);
         }
 
-        layout.draw(offscreenSurface);
+        // layout.draw(offscreenSurface);
 
         // Draw the scaled down surface to the screen
         surface.blitScaled(offscreenSurface);
