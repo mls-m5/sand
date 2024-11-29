@@ -8,36 +8,40 @@
 #include <SDL2/SDL_keycode.h>
 #include <chrono>
 #include <thread>
+#if __has_include(<emscripten.h>)
+#include <emscripten.h>
+#endif
 
 sdl::Surface createOffscreenSurface(int width, int height) {
     auto surface = sdl::Surface::create(0, width, height, 32, 0, 0, 0, 0);
     return surface;
 }
 
-int main(int argc, char **argv) {
+struct App {
+
     int width = 800;
     int height = 400;
 
-    using namespace std::chrono_literals;
-    auto window = sdl::Window{"sdl window",
-                              SDL_WINDOWPOS_CENTERED,
-                              SDL_WINDOWPOS_CENTERED,
-                              width,
-                              height,
-                              SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE};
+    sdl::Window window{"sdl window",
+                       SDL_WINDOWPOS_CENTERED,
+                       SDL_WINDOWPOS_CENTERED,
+                       width,
+                       height,
+                       SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE};
 
-    auto surface = window.surface();
+    sdl::SurfaceView surface = window.surface();
 
-    auto canvasWidth = 600;
-    auto canvasHeight = 400;
+    int canvasWidth = 600;
+    int canvasHeight = 400;
 
-    auto offscreenSurface = createOffscreenSurface(canvasWidth, canvasHeight);
+    sdl::Surface offscreenSurface =
+        createOffscreenSurface(canvasWidth, canvasHeight);
 
-    auto game = std::make_unique<Game>(canvasWidth, canvasHeight);
+    std::unique_ptr<Game> game =
+        std::make_unique<Game>(canvasWidth, canvasHeight);
 
-    auto lastRenderedTime = std::chrono::high_resolution_clock::now();
-
-    auto getControlEnum = [](SDL_Keycode key) -> std::optional<Controls::Key> {
+    static auto getControlEnum(SDL_Keycode key)
+        -> std::optional<Controls::Key> {
         switch (key) {
         case SDLK_SPACE:
             return Controls::Key::Fire;
@@ -54,20 +58,15 @@ int main(int argc, char **argv) {
         }
     };
 
-    auto layout = Layout{};
-    // layout._visible = false;
-    setupGui(layout);
+    Layout layout;
 
-    for (bool running = true; running;) {
-        auto frameDuration =
-            std::chrono::high_resolution_clock::now() - lastRenderedTime;
-        auto ms = 16ms - frameDuration;
-        lastRenderedTime = std::chrono::high_resolution_clock::now();
+    App() {
+        setupGui(layout);
+    }
 
-        if (ms > 0ms) {
-            std::this_thread::sleep_for(ms);
-        }
+    bool running = true;
 
+    void update() {
         for (std::optional<sdl::Event> event; (event = sdl::pollEvent());) {
             switch (event->type) {
             case SDL_QUIT:
@@ -117,6 +116,37 @@ int main(int argc, char **argv) {
         surface.blitScaled(offscreenSurface);
         window.updateSurface();
     }
+};
+
+void mainLoop(App &app) {
+#ifdef __EMSCRIPTEN__
+
+    auto loop = +[](void *app) { static_cast<App *>(app)->update(); };
+
+    emscripten_set_main_loop_arg(loop, static_cast<void *>(&app), 0, 1);
+
+#else
+    using namespace std::chrono_literals;
+    auto lastRenderedTime = std::chrono::high_resolution_clock::now();
+    for (; app.running;) {
+        auto frameDuration =
+            std::chrono::high_resolution_clock::now() - lastRenderedTime;
+        auto ms = 16ms - frameDuration;
+        lastRenderedTime = std::chrono::high_resolution_clock::now();
+
+        if (ms > 0ms) {
+            std::this_thread::sleep_for(ms);
+        }
+
+        app.update();
+    }
+#endif
+}
+
+int main(int argc, char **argv) {
+    auto app = App{};
+
+    mainLoop(app);
 
     return 0;
 }
