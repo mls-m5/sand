@@ -125,17 +125,19 @@ struct App {
     }
 };
 
-void mainLoop(App &app) {
+void mainLoop(std::unique_ptr<App> app) {
 #ifdef __EMSCRIPTEN__
 
     auto loop = +[](void *app) { static_cast<App *>(app)->update(); };
 
-    emscripten_set_main_loop_arg(loop, static_cast<void *>(&app), 0, 1);
+    emscripten_set_main_loop_arg(loop, static_cast<void *>(app.get()), 0, 1);
+
+    app.release();
 
 #else
     using namespace std::chrono_literals;
     auto lastRenderedTime = std::chrono::high_resolution_clock::now();
-    for (; app.running;) {
+    for (; app->running;) {
         auto frameDuration =
             std::chrono::high_resolution_clock::now() - lastRenderedTime;
         auto ms = 16ms - frameDuration;
@@ -145,15 +147,15 @@ void mainLoop(App &app) {
             std::this_thread::sleep_for(ms);
         }
 
-        app.update();
+        app->update();
     }
 #endif
 }
 
 int main(int argc, char **argv) {
-    auto app = App{};
+    auto app = std::make_unique<App>();
 
-    mainLoop(app);
+    mainLoop(std::move(app));
 
     return 0;
 }
