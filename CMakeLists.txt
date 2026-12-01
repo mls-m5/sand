@@ -2,6 +2,11 @@
 cmake_minimum_required(VERSION 3.23)
 project(mjm-gamejam-2024)
 
+# The sand simulation is several times slower without optimization
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
 add_subdirectory(lib)
 
 add_executable(

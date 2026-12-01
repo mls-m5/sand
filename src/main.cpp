@@ -7,6 +7,7 @@
 #include <SDL2/SDL_events.h>
 #include <SDL2/SDL_keycode.h>
 #include <chrono>
+#include <algorithm>
 #include <iostream>
 #include <stdexcept>
 #include <thread>
@@ -29,7 +30,13 @@ struct App {
                        SDL_WINDOWPOS_CENTERED,
                        width,
                        height,
-                       SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE};
+#ifdef __EMSCRIPTEN__
+                       // The page scales the canvas with CSS (on the GPU);
+                       // a resizable window would make SDL scale it on the CPU
+                       0};
+#else
+                       SDL_WINDOW_RESIZABLE};
+#endif
 
     sdl::SurfaceView surface = window.surface();
 
@@ -73,7 +80,8 @@ struct App {
 
     bool running = true;
 
-    void update() {
+    /// steps: how many game steps (of 1/60 s) to run before drawing
+    void update(int steps = 1) {
         for (std::optional<sdl::Event> event; (event = sdl::pollEvent());) {
             switch (event->type) {
             case SDL_QUIT:
@@ -113,7 +121,9 @@ struct App {
         }
 
         if (game) {
-            game->update();
+            for (int i = 0; i < steps; ++i) {
+                game->update();
+            }
             game->draw(offscreenSurface);
         }
 
@@ -128,7 +138,23 @@ struct App {
 void mainLoop(std::unique_ptr<App> app) {
 #ifdef __EMSCRIPTEN__
 
-    auto loop = +[](void *app) { static_cast<App *>(app)->update(); };
+    // The browser calls this once per screen refresh, which can be 120 Hz or
+    // more. The game runs at a fixed 60 steps a second so that it neither
+    // speeds up nor uses more CPU on such screens.
+    auto loop = +[](void *data) {
+        constexpr auto stepTime = 1000.0 / 60.0;
+        static auto last = emscripten_get_now();
+        static auto lag = 0.0;
+        auto now = emscripten_get_now();
+        lag = std::min(lag + (now - last), 4 * stepTime);
+        last = now;
+        auto steps = static_cast<int>(lag / stepTime);
+        if (steps == 0) {
+            return;
+        }
+        lag -= steps * stepTime;
+        static_cast<App *>(data)->update(steps);
+    };
 
     emscripten_set_main_loop_arg(loop, static_cast<void *>(app.get()), 0, 1);
 

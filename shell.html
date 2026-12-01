@@ -1,94 +1,166 @@
 <!doctype html>
-<html lang="en-us">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Emscripten-Generated Code</title>
-    <style>
-    canvas {
-       margin-left: auto;
-       margin-right: auto;
-       display: block;
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d0a0c;
+    --panel: #1a1316;
+    --line: #3a2a2f;
+    --text: #ece4e1;
+    --muted: #a8999b;
+    --accent: #f2d9a6;
+    --accent2: #c2412d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at top, #2a0d0b 0%, var(--bg) 60%) fixed;
+    color: var(--text);
+    font: 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 2rem 1rem 3rem;
+  }
+  h1 {
+    font: 2.6rem/1 Silkscreen, ui-monospace, monospace;
+    margin: 0 0 .3rem;
+    color: var(--accent);
+    letter-spacing: .05em;
+  }
+  .tagline { margin: 0 0 1.5rem; color: var(--muted); }
+  .screen {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+    background: #000;
+    box-shadow: 0 20px 60px rgb(0 0 0 / .6);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    image-rendering: pixelated;
+    outline: none;
+  }
+  #status {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font: 1rem Silkscreen, ui-monospace, monospace;
+    color: var(--accent);
+    background: #000;
+  }
+  #status[hidden] { display: none; }
+  .hint { margin: .6rem 0 0; font-size: .85rem; color: var(--muted); text-align: center; }
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  section {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+  }
+  h2 {
+    font: 1rem Silkscreen, ui-monospace, monospace;
+    color: var(--accent);
+    margin: 0 0 .6rem;
+    letter-spacing: .05em;
+  }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: .3rem 0; vertical-align: top; }
+  td:first-child { width: 9.5rem; white-space: nowrap; }
+  kbd {
+    display: inline-block;
+    min-width: 1.8em;
+    padding: .05rem .4rem;
+    border: 1px solid var(--line);
+    border-bottom-width: 3px;
+    border-radius: 4px;
+    background: #241a1d;
+    font: 600 .8rem Inter, system-ui, sans-serif;
+    text-align: center;
+  }
+  p { margin: 0 0 .7rem; }
+  p:last-child { margin-bottom: 0; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sand</h1>
+  <p class="tagline">Tanks on a hill of falling sand. A game made in a weekend at a private game jam.</p>
+
+  <div class="screen">
+    <canvas id="canvas" width="800" height="400" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+    <div id="status">Loading&hellip;</div>
+  </div>
+  <p class="hint">Click the game so that it gets the keyboard.</p>
+
+  <div class="columns">
+    <section>
+      <h2>Controls</h2>
+      <table>
+        <tr><td><kbd>&larr;</kbd> <kbd>&rarr;</kbd></td><td>Move</td></tr>
+        <tr><td><kbd>&uarr;</kbd> <kbd>&darr;</kbd></td><td>Aim</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>Fire (hold to charge)</td></tr>
+        <tr><td><kbd>F2</kbd></td><td>Restart the level</td></tr>
+      </table>
+    </section>
+    <section>
+      <h2>About</h2>
+      <p>The game uses no game engine. Every grain of sand is simulated every
+      frame (a cellular automaton), which keeps the CPU busy; your fan may notice.</p>
+      <p>Written in C++ with SDL2 and compiled to WebAssembly with Emscripten.
+      Source: <a href="https://github.com/mls-m5/sand">github.com/mls-m5/sand</a>.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+  var statusElement = document.getElementById('status');
+  var canvas = document.getElementById('canvas');
+
+  // Keep the arrow keys and space from scrolling the page while playing
+  window.addEventListener('keydown', function (e) {
+    if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.key) >= 0) {
+      e.preventDefault();
     }
-    .container {
-       width: 100%;
+  });
+  canvas.addEventListener('click', function () { canvas.focus(); });
+
+  var Module = {
+    canvas: canvas,
+    print: function (text) { console.log(text); },
+    printErr: function (text) { console.warn(text); },
+    setStatus: function (text) {
+      statusElement.textContent = text || '';
+      statusElement.hidden = !text;
+    },
+    onAbort: function (what) {
+      statusElement.hidden = false;
+      statusElement.textContent = 'The game stopped: ' + what;
     }
-    </style>
-  </head>
-  <body>
-    <div class="container">
-       <canvas class="emscripten" id="canvas" oncontextmenu="event.preventDefault()" tabindex=-1></canvas>
-    </div>
-    <div>
-       <h1>Controls:</h1>
-       <p>Left/Right: Move</p>
-       <p>Up/Down: Aim</p>
-       <p>Space: fire (hold to charge)</p>
-       <p>F2: Reset/Restart level</p>
-       <p>Use browser zoom controls to make screen larger/smaller</p>
-       <h1>About this game</h1>
-       <p>This game was made in a weekend at a private game jam, by me.</p>
-       <p>The game does not utilize any game engine. Each pixel is calculated
-       every frame (this is known as a cellular atomata. As you might note on your
-       computers fan speed, it uses up quite a lot cpu time.</p>
-       <p>The game is written in C++ using SDL2 and compiled with Emscripten.</p>
-    </div>
-
-    <script type='text/javascript'>
-      var statusElement = document.getElementById('status');
-      var progressElement = document.getElementById('progress');
-      var spinnerElement = document.getElementById('spinner');
-
-      var Module = {
-        preRun: [],
-        postRun: [],
-        print: (function() {
-          var element = document.getElementById('output');
-          if (element) element.value = ''; // clear browser cache
-          return function(text) {
-            if (arguments.length > 1) text = Array.prototype.slice.call(arguments).join(' ');
-            // These replacements are necessary if you render to raw HTML
-            //text = text.replace(/&/g, "&amp;");
-            //text = text.replace(/</g, "&lt;");
-            //text = text.replace(/>/g, "&gt;");
-            //text = text.replace('\n', '<br>', 'g');
-            console.log(text);
-            if (element) {
-              element.value += text + "\n";
-              element.scrollTop = element.scrollHeight; // focus on bottom
-            }
-          };
-        })(),
-        canvas: (function() {
-          var canvas = document.getElementById('canvas');
-
-          // As a default initial behavior, pop up an alert when webgl context is lost. To make your
-          // application robust, you may want to override this behavior before shipping!
-          // See http://www.khronos.org/registry/webgl/specs/latest/1.0/#5.15.2
-          canvas.addEventListener("webglcontextlost", function(e) { alert('WebGL context lost. You will need to reload the page.'); e.preventDefault(); }, false);
-
-          return canvas;
-        })(),
-        setStatus: function(text) {
-          if (!Module.setStatus.last) Module.setStatus.last = { time: Date.now(), text: '' };
-          if (text === Module.setStatus.last.text) return;
-          var m = text.match(/([^(]+)\((\d+(\.\d+)?)\/(\d+)\)/);
-          var now = Date.now();
-          if (m && now - Module.setStatus.last.time < 30) return; // if this is a progress update, skip it if too soon
-          Module.setStatus.last.time = now;
-          Module.setStatus.last.text = text;
-        },
-        totalDependencies: 0,
-        monitorRunDependencies: function(left) {
-          this.totalDependencies = Math.max(this.totalDependencies, left);
-          Module.setStatus(left ? 'Preparing... (' + (this.totalDependencies-left) + '/' + this.totalDependencies + ')' : 'All downloads complete.');
-        }
-      };
-      Module.setStatus('Downloading...');
-      window.onerror = function() {
-         console.log("error");
-      };
-    </script>
-    {{{ SCRIPT }}}
-  </body>
+  };
+  window.addEventListener('error', function (event) {
+    Module.onAbort(event.message);
+  });
+</script>
+{{{ SCRIPT }}}
+</body>
 </html>
